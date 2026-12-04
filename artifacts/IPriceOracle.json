@@ -1,0 +1,42 @@
+{
+  "contractName": "IPriceOracle",
+  "sourceName": "interfaces/IPriceOracle.sol",
+  "abi": [
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "asset",
+          "type": "address"
+        }
+      ],
+      "name": "getPrice",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "markPriceE8",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint256",
+          "name": "twapPriceE8",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint64",
+          "name": "updatedAt",
+          "type": "uint64"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    }
+  ],
+  "bytecode": "0x",
+  "deployedBytecode": "0x",
+  "methodIdentifiers": {
+    "getPrice(address)": "41976e09"
+  },
+  "bytecodeBytes": 0,
+  "deployedBytes": 0
+}

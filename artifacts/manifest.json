@@ -1,0 +1,77 @@
+{
+  "compiler": "0.8.28+commit.7893614a.Emscripten.clang",
+  "warnings": 0,
+  "compiledAt": "2026-12-04T18:10:06.713Z",
+  "contracts": {
+    "CrossChainPolicyRouter": {
+      "sourceName": "CrossChainPolicyRouter.sol",
+      "bytecodeBytes": 4435,
+      "deployedBytes": 4093
+    },
+    "IMandateRailVaultHook": {
+      "sourceName": "CrossChainPolicyRouter.sol",
+      "bytecodeBytes": 0,
+      "deployedBytes": 0
+    },
+    "MandateRailVault": {
+      "sourceName": "MandateRailVault.sol",
+      "bytecodeBytes": 16674,
+      "deployedBytes": 15883
+    },
+    "OraclePriceFeed": {
+      "sourceName": "OraclePriceFeed.sol",
+      "bytecodeBytes": 1037,
+      "deployedBytes": 880
+    },
+    "RwaSettlementVenue": {
+      "sourceName": "RwaSettlementVenue.sol",
+      "bytecodeBytes": 2728,
+      "deployedBytes": 2459
+    },
+    "SolidityRiskEngine": {
+      "sourceName": "SolidityRiskEngine.sol",
+      "bytecodeBytes": 3294,
+      "deployedBytes": 3268
+    },
+    "IERC20": {
+      "sourceName": "interfaces/IERC20.sol",
+      "bytecodeBytes": 0,
+      "deployedBytes": 0
+    },
+    "IPriceOracle": {
+      "sourceName": "interfaces/IPriceOracle.sol",
+      "bytecodeBytes": 0,
+      "deployedBytes": 0
+    },
+    "IRiskKernel": {
+      "sourceName": "interfaces/IRiskKernel.sol",
+      "bytecodeBytes": 0,
+      "deployedBytes": 0
+    },
+    "IRwaSettlementVenue": {
+      "sourceName": "interfaces/IRwaSettlementVenue.sol",
+      "bytecodeBytes": 0,
+      "deployedBytes": 0
+    },
+    "SafeERC20Lib": {
+      "sourceName": "libraries/SafeERC20Lib.sol",
+      "bytecodeBytes": 85,
+      "deployedBytes": 57
+    },
+    "ReentrantMaliciousToken": {
+      "sourceName": "testing/ReentrantMaliciousToken.sol",
+      "bytecodeBytes": 2349,
+      "deployedBytes": 2323
+    },
+    "TokenizedEquity": {
+      "sourceName": "tokens/TokenizedEquity.sol",
+      "bytecodeBytes": 2727,
+      "deployedBytes": 1750
+    },
+    "UsdgToken": {
+      "sourceName": "tokens/UsdgToken.sol",
+      "bytecodeBytes": 1603,
+      "deployedBytes": 1445
+    }
+  }
+}

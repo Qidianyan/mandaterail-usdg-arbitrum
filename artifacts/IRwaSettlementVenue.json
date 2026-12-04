@@ -1,0 +1,152 @@
+{
+  "contractName": "IRwaSettlementVenue",
+  "sourceName": "interfaces/IRwaSettlementVenue.sol",
+  "abi": [
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "asset",
+          "type": "address"
+        },
+        {
+          "internalType": "uint256",
+          "name": "usdgIn",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint256",
+          "name": "minAssetOut",
+          "type": "uint256"
+        },
+        {
+          "internalType": "address",
+          "name": "recipient",
+          "type": "address"
+        }
+      ],
+      "name": "buyAsset",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "assetOut",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint256",
+          "name": "effectivePriceE8",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "asset",
+          "type": "address"
+        },
+        {
+          "internalType": "uint256",
+          "name": "usdgIn",
+          "type": "uint256"
+        }
+      ],
+      "name": "quoteBuyAsset",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "assetOut",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint256",
+          "name": "effectivePriceE8",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "asset",
+          "type": "address"
+        },
+        {
+          "internalType": "uint256",
+          "name": "assetIn",
+          "type": "uint256"
+        }
+      ],
+      "name": "quoteSellAsset",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "usdgOut",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint256",
+          "name": "effectivePriceE8",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "asset",
+          "type": "address"
+        },
+        {
+          "internalType": "uint256",
+          "name": "assetIn",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint256",
+          "name": "minUsdgOut",
+          "type": "uint256"
+        },
+        {
+          "internalType": "address",
+          "name": "recipient",
+          "type": "address"
+        }
+      ],
+      "name": "sellAsset",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "usdgOut",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint256",
+          "name": "effectivePriceE8",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    }
+  ],
+  "bytecode": "0x",
+  "deployedBytecode": "0x",
+  "methodIdentifiers": {
+    "buyAsset(address,uint256,uint256,address)": "d55cc2e1",
+    "quoteBuyAsset(address,uint256)": "65767caf",
+    "quoteSellAsset(address,uint256)": "106f1393",
+    "sellAsset(address,uint256,uint256,address)": "2ca51804"
+  },
+  "bytecodeBytes": 0,
+  "deployedBytes": 0
+}

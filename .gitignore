@@ -1,0 +1,14 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+stylus_risk_kernel/target/
+artifacts/local_deployment.json
+frontend/node_modules/
+frontend/dist/
+.DS_Store
+*.log

@@ -1,0 +1,44 @@
+{
+  "contractName": "SafeERC20Lib",
+  "sourceName": "libraries/SafeERC20Lib.sol",
+  "abi": [
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "token",
+          "type": "address"
+        }
+      ],
+      "name": "SafeApproveFailed",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "token",
+          "type": "address"
+        }
+      ],
+      "name": "SafeTransferFailed",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "token",
+          "type": "address"
+        }
+      ],
+      "name": "SafeTransferFromFailed",
+      "type": "error"
+    }
+  ],
+  "bytecode": "0x6080806040523460175760399081601c823930815050f35b5f80fdfe5f80fdfea2646970667358221220ee1d3ba5587d251f540187be59269e67bdc7cb4928b0089d7df8cbf90153cce164736f6c634300081c0033",
+  "deployedBytecode": "0x5f80fdfea2646970667358221220ee1d3ba5587d251f540187be59269e67bdc7cb4928b0089d7df8cbf90153cce164736f6c634300081c0033",
+  "methodIdentifiers": {},
+  "bytecodeBytes": 85,
+  "deployedBytes": 57
+}

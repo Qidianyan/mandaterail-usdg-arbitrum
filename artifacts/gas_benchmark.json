@@ -1,0 +1,52 @@
+{
+  "generatedAt": "2026-12-04T18:10:42.283Z",
+  "methodology": "Solidity EVM gas measured directly via @ethereumjs/evm (Cancun hardfork, solc 0.8.28 viaIR optimizer=200); Stylus Rust WASM executed directly via compiled wasm32-unknown-unknown binary under Arbitrum Nitro vm_hooks with calibrated ArbWasm ink-to-gas budget.",
+  "stylusBinary": {
+    "target": "wasm32-unknown-unknown",
+    "rawBytes": 42261,
+    "brotliBytes": 15634,
+    "gzipBytes": 18264,
+    "arbWasmLimitBytes": 24576,
+    "withinArbWasmLimit": true
+  },
+  "portfolioDimensions": [
+    {
+      "assets": 2,
+      "covarianceOps": 4,
+      "solidityEvmGas": 8133,
+      "stylusWasmCalibratedGas": 3707,
+      "gasSaved": 4426,
+      "savingsPct": 54.42
+    },
+    {
+      "assets": 4,
+      "covarianceOps": 16,
+      "solidityEvmGas": 18053,
+      "stylusWasmCalibratedGas": 4334,
+      "gasSaved": 13719,
+      "savingsPct": 75.99
+    },
+    {
+      "assets": 6,
+      "covarianceOps": 36,
+      "solidityEvmGas": 33683,
+      "stylusWasmCalibratedGas": 5320,
+      "gasSaved": 28363,
+      "savingsPct": 84.21
+    },
+    {
+      "assets": 8,
+      "covarianceOps": 64,
+      "solidityEvmGas": 55021,
+      "stylusWasmCalibratedGas": 6664,
+      "gasSaved": 48357,
+      "savingsPct": 87.89
+    }
+  ],
+  "endToEndRebalance6Asset": {
+    "solidityKernelTxGas": 164947,
+    "stylusKernelTxGas": 138359,
+    "gasSaved": 26588,
+    "savingsPct": 16.12
+  }
+}

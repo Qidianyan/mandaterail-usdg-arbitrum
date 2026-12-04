@@ -1,0 +1,73 @@
+/*
+ * MandateRail USDG — Swiss Institutional Clearinghouse Design Tokens
+ * Color Science: OKLCH 85:10:5 character-first harmony (color-expert verified)
+ * - 85% Tinted architectural paper (#F5F5F2 ground, #FCFCFA surface, zero raw #fff)
+ * - 10% High-contrast Graphite ink (#141413, WCAG AAA >= 17:1)
+ * - 5% Swiss Signal Vermilion focal accent (#C8281E, WCAG AA+ 5.8:1)
+ * - Strictly ZERO blue, teal, cyan, or purple primaries.
+ */
+:root {
+  /* Reference Palette Tokens */
+  --ref-paper-0: #fcfcfa;
+  --ref-paper-50: #f4f4f1;
+  --ref-paper-100: #eaeae6;
+  --ref-rule-200: #d6d6d0;
+  --ref-rule-300: #b8b8b0;
+
+  --ref-ink-950: #141413;
+  --ref-ink-800: #2e2e2b;
+  --ref-ink-600: #565650;
+  --ref-ink-500: #6d6d66;
+
+  --ref-vermilion-600: #c8281e;
+  --ref-vermilion-700: #a31f17;
+  --ref-vermilion-50: #fbf1f0;
+
+  --ref-pine-600: #156a3b;
+  --ref-pine-50: #eff6f1;
+
+  --ref-ochre-600: #9a5508;
+  --ref-ochre-50: #faf4ea;
+
+  /* Semantic Tokens */
+  --bg-ground: var(--ref-paper-50);
+  --bg-surface: var(--ref-paper-0);
+  --bg-tray: var(--ref-paper-100);
+  --border-hairline: var(--ref-rule-200);
+  --border-strong: var(--ref-rule-300);
+
+  --text-primary: var(--ref-ink-950);
+  --text-secondary: var(--ref-ink-800);
+  --text-muted: var(--ref-ink-600);
+  --text-caption: var(--ref-ink-500);
+  --text-on-solid: var(--ref-paper-0);
+
+  --accent-primary: var(--ref-vermilion-600);
+  --accent-primary-hover: var(--ref-vermilion-700);
+  --accent-primary-tint: var(--ref-vermilion-50);
+
+  --status-ok: var(--ref-pine-600);
+  --status-ok-tint: var(--ref-pine-50);
+  --status-warn: var(--ref-ochre-600);
+  --status-warn-tint: var(--ref-ochre-50);
+  --status-block: var(--ref-vermilion-600);
+  --status-block-tint: var(--ref-vermilion-50);
+
+  /* Typography — Strict 3-size body scale + tabular numerals */
+  --font-sans: "Helvetica Neue", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-lg: 20px;
+  --text-metric: 28px;
+
+  /* Strict 4px Architectural Spacing Scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-12: 48px;
+  --radius-sharp: 2px;
+}

@@ -1,0 +1,37 @@
+{
+  "name": "@mandaterail/usdg-protocol",
+  "version": "2.0.0",
+  "description": "MandateRail USDG: Arbitrum Stylus Rust Risk-Kernel & Cross-Chain Paxos USDG / Robinhood Chain RWA Institutional AI Treasury Protocol",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "compile": "node scripts/compile.mjs",
+    "build:stylus": "CARGO_BUILD_JOBS=2 PATH=\"$HOME/.cargo/bin:$PATH\" cargo build --manifest-path stylus_risk_kernel/Cargo.toml --target wasm32-unknown-unknown --release --features stylus-wasm",
+    "test:stylus": "CARGO_BUILD_JOBS=2 RAYON_NUM_THREADS=2 PATH=\"$HOME/.cargo/bin:$PATH\" cargo test --manifest-path stylus_risk_kernel/Cargo.toml -- --test-threads=2",
+    "test:contracts": "node --test test/protocol.integration.test.mjs",
+    "test:attacks": "node --test test/adversarial.attacks.test.mjs",
+    "test:fuzz": "node --test test/fuzz.10k.test.mjs",
+    "test:rpc": "node --test test/rpc_node.e2e.test.mjs",
+    "bench:gas": "node scripts/benchmark_gas.mjs",
+    "node:local": "node scripts/local_evm_node.mjs",
+    "deploy:arbitrum-sepolia": "node scripts/deploy_arbitrum_sepolia.mjs",
+    "deploy:robinhood-testnet": "node scripts/deploy_robinhood_testnet.mjs",
+    "build:frontend": "npm --prefix frontend run build",
+    "test:all": "npm run compile && npm run build:stylus && npm run test:stylus && npm run test:contracts && npm run test:attacks && npm run test:fuzz && npm run bench:gas && npm run test:rpc && npm run build:frontend"
+  },
+  "dependencies": {
+    "viem": "^2.30.0"
+  },
+  "devDependencies": {
+    "@ethereumjs/common": "latest",
+    "@ethereumjs/evm": "latest",
+    "@ethereumjs/util": "latest",
+    "@types/node": "^22.0.0",
+    "solc": "0.8.28",
+    "typescript": "^5.8.2"
+  }
+}

@@ -1,0 +1,167 @@
+{
+  "contractName": "OraclePriceFeed",
+  "sourceName": "OraclePriceFeed.sol",
+  "abi": [
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "admin_",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "nonpayable",
+      "type": "constructor"
+    },
+    {
+      "inputs": [],
+      "name": "InvalidPrice",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "caller",
+          "type": "address"
+        }
+      ],
+      "name": "UnauthorizedOracleAdmin",
+      "type": "error"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "asset",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "markPriceE8",
+          "type": "uint256"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "twapPriceE8",
+          "type": "uint256"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint64",
+          "name": "updatedAt",
+          "type": "uint64"
+        }
+      ],
+      "name": "PriceUpdated",
+      "type": "event"
+    },
+    {
+      "inputs": [],
+      "name": "admin",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "asset",
+          "type": "address"
+        }
+      ],
+      "name": "getPrice",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "markPriceE8",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint256",
+          "name": "twapPriceE8",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint64",
+          "name": "updatedAt",
+          "type": "uint64"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "asset",
+          "type": "address"
+        },
+        {
+          "internalType": "uint256",
+          "name": "markPriceE8",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint256",
+          "name": "twapPriceE8",
+          "type": "uint256"
+        }
+      ],
+      "name": "setPrice",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "asset",
+          "type": "address"
+        },
+        {
+          "internalType": "uint256",
+          "name": "markPriceE8",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint256",
+          "name": "twapPriceE8",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint64",
+          "name": "updatedAt",
+          "type": "uint64"
+        }
+      ],
+      "name": "setPriceWithTimestamp",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    }
+  ],
+  "bytecode": "0x608034608457601f61040d38819003918201601f19168301916001600160401b03831184841017608857808492602094604052833981010312608457516001600160a01b03811680820360845760805750335b5f80546001600160a01b0319166001600160a01b0392909216919091179055604051610370908161009d8239f35b6052565b5f80fd5b634e487b7160e01b5f52604160045260245ffdfe60806040526004361015610011575f80fd5b5f3560e01c80633011e16a146101e857806341976e0914610174578063636157d5146100705763f851a44014610045575f80fd5b3461006c575f36600319011261006c575f546040516001600160a01b039091168152602090f35b5f80fd5b3461006c57608036600319011261006c576100896102f0565b60643560443560243567ffffffffffffffff831680840361006c575f546001600160a01b03163303610161577f5484d7a2f04f94d6d62ceb044bcc5acb71686eae2a490f39dd1a3195ba7f4ea09361015c9167ffffffffffffffff60026100ee610306565b8681526020810199888b526040820194855260018060a01b0316998a5f52600160205260405f20915182555160018201550191511667ffffffffffffffff198254161790556040519384938491604091949367ffffffffffffffff9160608501968552602085015216910152565b0390a2005b630146f7ad60e61b5f523360045260245ffd5b3461006c57602036600319011261006c576001600160a01b036101956102f0565b165f52600160205260405f206101a9610306565b81548082526001830154602080840182905260029094015467ffffffffffffffff16604093840181905283519283529382015290810191909152606090f35b3461006c57606036600319011261006c576102016102f0565b5f5460243590604435906001600160a01b0316330361016157811580156102e8575b6102da577f5484d7a2f04f94d6d62ceb044bcc5acb71686eae2a490f39dd1a3195ba7f4ea09161015c67ffffffffffffffff421661025f610306565b9583875267ffffffffffffffff60026020890198878a52604081019385855260018060a01b0316998a5f52600160205260405f20915182555160018201550191511667ffffffffffffffff198254161790556040519384938491604091949367ffffffffffffffff9160608501968552602085015216910152565b62bfc92160e01b5f5260045ffd5b508015610223565b600435906001600160a01b038216820361006c57565b604051906060820182811067ffffffffffffffff82111761032657604052565b634e487b7160e01b5f52604160045260245ffdfea2646970667358221220cbb53464ec31d31478d399ca8525a122a3fcdafa38abf13a95868a28fae0703d64736f6c634300081c0033",
+  "deployedBytecode": "0x60806040526004361015610011575f80fd5b5f3560e01c80633011e16a146101e857806341976e0914610174578063636157d5146100705763f851a44014610045575f80fd5b3461006c575f36600319011261006c575f546040516001600160a01b039091168152602090f35b5f80fd5b3461006c57608036600319011261006c576100896102f0565b60643560443560243567ffffffffffffffff831680840361006c575f546001600160a01b03163303610161577f5484d7a2f04f94d6d62ceb044bcc5acb71686eae2a490f39dd1a3195ba7f4ea09361015c9167ffffffffffffffff60026100ee610306565b8681526020810199888b526040820194855260018060a01b0316998a5f52600160205260405f20915182555160018201550191511667ffffffffffffffff198254161790556040519384938491604091949367ffffffffffffffff9160608501968552602085015216910152565b0390a2005b630146f7ad60e61b5f523360045260245ffd5b3461006c57602036600319011261006c576001600160a01b036101956102f0565b165f52600160205260405f206101a9610306565b81548082526001830154602080840182905260029094015467ffffffffffffffff16604093840181905283519283529382015290810191909152606090f35b3461006c57606036600319011261006c576102016102f0565b5f5460243590604435906001600160a01b0316330361016157811580156102e8575b6102da577f5484d7a2f04f94d6d62ceb044bcc5acb71686eae2a490f39dd1a3195ba7f4ea09161015c67ffffffffffffffff421661025f610306565b9583875267ffffffffffffffff60026020890198878a52604081019385855260018060a01b0316998a5f52600160205260405f20915182555160018201550191511667ffffffffffffffff198254161790556040519384938491604091949367ffffffffffffffff9160608501968552602085015216910152565b62bfc92160e01b5f5260045ffd5b508015610223565b600435906001600160a01b038216820361006c57565b604051906060820182811067ffffffffffffffff82111761032657604052565b634e487b7160e01b5f52604160045260245ffdfea2646970667358221220cbb53464ec31d31478d399ca8525a122a3fcdafa38abf13a95868a28fae0703d64736f6c634300081c0033",
+  "methodIdentifiers": {
+    "admin()": "f851a440",
+    "getPrice(address)": "41976e09",
+    "setPrice(address,uint256,uint256)": "3011e16a",
+    "setPriceWithTimestamp(address,uint256,uint256,uint64)": "636157d5"
+  },
+  "bytecodeBytes": 1037,
+  "deployedBytes": 880
+}

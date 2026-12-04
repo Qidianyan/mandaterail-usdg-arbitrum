@@ -1,0 +1,26 @@
+{
+  "contractName": "IMandateRailVaultHook",
+  "sourceName": "CrossChainPolicyRouter.sol",
+  "abi": [
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "mandateId",
+          "type": "bytes32"
+        }
+      ],
+      "name": "revokeMandateFromRouter",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    }
+  ],
+  "bytecode": "0x",
+  "deployedBytecode": "0x",
+  "methodIdentifiers": {
+    "revokeMandateFromRouter(bytes32)": "bbb1a5bc"
+  },
+  "bytecodeBytes": 0,
+  "deployedBytes": 0
+}

@@ -1,0 +1,20 @@
+[package]
+name = "mandate-rail-stylus-kernel"
+version = "2.0.0"
+edition = "2021"
+description = "Arbitrum Stylus & Robinhood Chain Deterministic Risk-Kernel WASM Coprocessor for MandateRail USDG (99% Parametric Portfolio VaR, Drawdown Circuit Breaker, TWAP Slippage Guard, Merkle Policy Proof, RFC 8032 Ed25519 Enclave Verification)"
+license = "MIT"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+default = []
+stylus-wasm = []
+
+[profile.release]
+codegen-units = 1
+strip = true
+lto = true
+panic = "abort"
+opt-level = "z"

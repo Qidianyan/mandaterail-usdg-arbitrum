@@ -1,0 +1,692 @@
+{
+  "contractName": "CrossChainPolicyRouter",
+  "sourceName": "CrossChainPolicyRouter.sol",
+  "abi": [
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "owner_",
+          "type": "address"
+        },
+        {
+          "internalType": "address",
+          "name": "usdg_",
+          "type": "address"
+        },
+        {
+          "internalType": "address",
+          "name": "vault_",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "nonpayable",
+      "type": "constructor"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "projected",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint256",
+          "name": "cap",
+          "type": "uint256"
+        }
+      ],
+      "name": "CrossChainEpochCapExceeded",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "recovered",
+          "type": "address"
+        }
+      ],
+      "name": "InvalidOwnerSignature",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "chainId",
+          "type": "uint256"
+        },
+        {
+          "internalType": "address",
+          "name": "actual",
+          "type": "address"
+        },
+        {
+          "internalType": "address",
+          "name": "expected",
+          "type": "address"
+        }
+      ],
+      "name": "InvalidPeerRouter",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "InvalidZeroAddress",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "packetHash",
+          "type": "bytes32"
+        }
+      ],
+      "name": "PacketAlreadyConsumed",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint64",
+          "name": "deadline",
+          "type": "uint64"
+        },
+        {
+          "internalType": "uint64",
+          "name": "nowTs",
+          "type": "uint64"
+        }
+      ],
+      "name": "PacketExpired",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "chainId",
+          "type": "uint256"
+        }
+      ],
+      "name": "PeerChainDisabled",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "ReentrancyDetected",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "token",
+          "type": "address"
+        }
+      ],
+      "name": "SafeTransferFromFailed",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "caller",
+          "type": "address"
+        }
+      ],
+      "name": "UnauthorizedCaller",
+      "type": "error"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "bytes32",
+          "name": "packetHash",
+          "type": "bytes32"
+        },
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "srcChainId",
+          "type": "uint256"
+        },
+        {
+          "indexed": true,
+          "internalType": "bytes32",
+          "name": "mandateId",
+          "type": "bytes32"
+        }
+      ],
+      "name": "CrossChainRevocationApplied",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "bytes32",
+          "name": "packetId",
+          "type": "bytes32"
+        },
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "dstChainId",
+          "type": "uint256"
+        },
+        {
+          "indexed": true,
+          "internalType": "bytes32",
+          "name": "mandateId",
+          "type": "bytes32"
+        },
+        {
+          "indexed": false,
+          "internalType": "string",
+          "name": "reason",
+          "type": "string"
+        }
+      ],
+      "name": "CrossChainRevocationBroadcast",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "bytes32",
+          "name": "packetId",
+          "type": "bytes32"
+        },
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "dstChainId",
+          "type": "uint256"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "recipient",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "amountUsdg",
+          "type": "uint256"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "outboundNonce",
+          "type": "uint256"
+        }
+      ],
+      "name": "CrossChainUsdgDispatched",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "remoteChainId",
+          "type": "uint256"
+        },
+        {
+          "indexed": false,
+          "internalType": "address",
+          "name": "remoteRouter",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "maxEpochBridgeUsdg",
+          "type": "uint256"
+        },
+        {
+          "indexed": false,
+          "internalType": "bool",
+          "name": "enabled",
+          "type": "bool"
+        }
+      ],
+      "name": "PeerChainConfigured",
+      "type": "event"
+    },
+    {
+      "inputs": [],
+      "name": "ARBITRUM_ONE_USDG_OFT",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "CROSS_CHAIN_REVOKE_TYPEHASH",
+      "outputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "EIP712_DOMAIN_TYPEHASH",
+      "outputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "ROBINHOOD_MAINNET_USDG_OFT",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "dstChainId",
+          "type": "uint256"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "mandateId",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "string",
+          "name": "reason",
+          "type": "string"
+        }
+      ],
+      "name": "broadcastGlobalRevocation",
+      "outputs": [
+        {
+          "internalType": "bytes32",
+          "name": "packetId",
+          "type": "bytes32"
+        }
+      ],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "name": "chainEpochBridgedUsdg",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "srcChainId",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint256",
+          "name": "dstChainId",
+          "type": "uint256"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "mandateId",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "packetNonce",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "uint64",
+          "name": "deadline",
+          "type": "uint64"
+        }
+      ],
+      "name": "computeRevocationDigest",
+      "outputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "remoteChainId",
+          "type": "uint256"
+        },
+        {
+          "internalType": "address",
+          "name": "remoteRouter",
+          "type": "address"
+        },
+        {
+          "internalType": "uint256",
+          "name": "maxEpochBridgeUsdg",
+          "type": "uint256"
+        },
+        {
+          "internalType": "bool",
+          "name": "enabled",
+          "type": "bool"
+        }
+      ],
+      "name": "configurePeerChain",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "name": "consumedPackets",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "dstChainId",
+          "type": "uint256"
+        },
+        {
+          "internalType": "address",
+          "name": "recipient",
+          "type": "address"
+        },
+        {
+          "internalType": "uint256",
+          "name": "amountUsdg",
+          "type": "uint256"
+        }
+      ],
+      "name": "dispatchCrossChainUsdg",
+      "outputs": [
+        {
+          "internalType": "bytes32",
+          "name": "packetId",
+          "type": "bytes32"
+        }
+      ],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "domainSeparator",
+      "outputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "epochDurationSeconds",
+      "outputs": [
+        {
+          "internalType": "uint64",
+          "name": "",
+          "type": "uint64"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "name": "globallyRevokedMandates",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "guardian",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "outboundNonce",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "owner",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "name": "peerChains",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "remoteRouter",
+          "type": "address"
+        },
+        {
+          "internalType": "uint256",
+          "name": "maxEpochBridgeUsdg",
+          "type": "uint256"
+        },
+        {
+          "internalType": "bool",
+          "name": "enabled",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "srcChainId",
+          "type": "uint256"
+        },
+        {
+          "internalType": "address",
+          "name": "srcRouter",
+          "type": "address"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "mandateId",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "packetNonce",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "uint64",
+          "name": "deadline",
+          "type": "uint64"
+        },
+        {
+          "internalType": "bytes",
+          "name": "ownerSignature",
+          "type": "bytes"
+        }
+      ],
+      "name": "receiveCrossChainRevocation",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "usdg",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "vault",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    }
+  ],
+  "bytecode": "0x60c03461012957601f61115338819003918201601f19168301916001600160401b0383118484101761012d578084926060946040528339810103126101295761004781610141565b90610060604061005960208401610141565b9201610141565b6001805460039190915590926001600160a01b038316158015610118575b610109576001600160a01b0381166101045750335b5f80546001600160a01b0319166001600160a01b039290921691821790556001600160e01b0319909116176102a360a71b1760015560805260a052604051610ffd9081610156823960805181818161019801526108b4015260a051818181610130015281816103da01526106030152f35b610093565b63f6b2911f60e01b5f5260045ffd5b506001600160a01b0384161561007e565b5f80fd5b634e487b7160e01b5f52604160045260245ffd5b51906001600160a01b03821682036101295756fe6080806040526004361015610012575f80fd5b5f905f3560e01c9081631ec8be4d14610cff5750806328bb2fbc14610cc55780632ebeb13d14610c9657806331d23b7d14610c68578063452a932014610c4057806356d9bcf314610c165780635d3ac5a314610b0f578063650e791514610ae1578063752d518114610a8a5780637650e4761461076a57806377c77760146105425780638da5cb5b1461051b5780639c3edd8214610260578063c10e2b6914610231578063c7977be7146101f6578063e0987d2f146101c7578063f5b91b7b14610182578063f698da251461015f578063fbfa77cf1461011a5763fd10ebe5146100fa575f80fd5b346101175780600319360112610117576020600254604051908152f35b80fd5b50346101175780600319360112610117576040517f00000000000000000000000000000000000000000000000000000000000000006001600160a01b03168152602090f35b5034610117578060031936011261011757602061017a610e75565b604051908152f35b50346101175780600319360112610117576040517f00000000000000000000000000000000000000000000000000000000000000006001600160a01b03168152602090f35b50346101175760203660031901126101175760ff60406020926004358152600784522054166040519015158152f35b503461011757806003193601126101175760206040517f8b73c3c69bb8fe3d512ecc4cf759cc79239f7b179b0ffacaa9a75d522b39400f8152f35b50346101175760203660031901126101175760ff60406020926004358152600684522054166040519015158152f35b50346101175760c03660031901126101175760043561027d610d47565b906044359160643561028d610d30565b9160a43567ffffffffffffffff8111610517576102ae903690600401610d5d565b9160016003540361050857600260035585885260046020526040882060ff6002604051926102db84610d8b565b80546001600160a01b031684526001810154602085015201541615801560408301526104f457516001600160a01b0391821691168181036104d9575067ffffffffffffffff85168042116104b95750604051602081019187835246604083015260608201528760808201528460a082015260a0815261035b60c082610da7565b51902093848852600660205260ff6040892054166104a5576001600160a01b039361039393929161038e9189468a610dc9565b610f07565b1680158015610491575b61047f5750808452600660205260408420600160ff19825416179055828452600760205260408420600160ff198254161790558360018060a01b037f000000000000000000000000000000000000000000000000000000000000000016803b1561047b57818091602460405180948193632eec696f60e21b83528a60048401525af1801561047057610457575b50807ff02986ad13abf4c8a44d85cf1b04bce11a4c3f82cc986fc17ef06ca3aa8dc5b391a4600160035580f35b8161046191610da7565b61046c57835f61042a565b8380fd5b6040513d84823e3d90fd5b5080fd5b630f78c75b60e01b8552600452602484fd5b5084546001600160a01b031681141561039d565b63611e5aa560e01b88526004859052602488fd5b638b47ec5960e01b89526004524267ffffffffffffffff16602452604488fd5b8890606492886302bc49c560e61b8452600452602452604452fd5b63b315911b60e01b89526004879052602489fd5b63c5f2be5160e01b8852600488fd5b8680fd5b5034610117578060031936011261011757546040516001600160a01b039091168152602090f35b503461071c57606036600319011261071c5760043560243560443567ffffffffffffffff811161071c5761057a903690600401610d5d565b929060018060a01b035f541633141580610755575b61074257600160035403610733576002600355815f52600460205260405f2060ff6002604051926105bf84610d8b565b80546001600160a01b0316845260018101546020850152015416158015604090920191909152610720575f838152600760205260409020805460ff191660011790557f00000000000000000000000000000000000000000000000000000000000000006001600160a01b031694853b1561071c575f8096602460405180998193632eec696f60e21b83528960048401525af180156107115760209686916106fb575b5060407f18fbb0fe17904d00986e979a2cc220e2bee353a313b6e91bb3555b42499750d29293610692600254610e67565b8060025582518a810191468352888583015230606083015289608083015260a082015260a081526106c460c082610da7565b51902097889583519485938c8552818d86015285850137828201840152601f01601f19168101030190a46001600355604051908152f35b61070892505f9150610da7565b5f846040610661565b6040513d5f823e3d90fd5b5f80fd5b5063b315911b60e01b5f5260045260245ffd5b63c5f2be5160e01b5f5260045ffd5b63d86ad9cf60e01b5f523360045260245ffd5b506001546001600160a01b031633141561058f565b3461071c57606036600319011261071c57600435610786610d47565b906044359160018060a01b035f541633141580610a75575b610742576001600354036107335760026003556001600160a01b031680158015610a6d575b610a5e57815f52600460205260405f206040516107df81610d8b565b60018060a01b03825416815260ff600260018401549360208401948552015416159060408215910152610a4b5767ffffffffffffffff60015460a01c168015610a37574204835f52600560205260405f20815f5260205260405f205491858301809311610a235751808311610a0d5750835f52600560205260405f20905f5260205260405f2055610871600254610e67565b918260025560405160208101904682528260408201523060608201528360808201528560a08201528460c082015260c081526108ae60e082610da7565b519020927f00000000000000000000000000000000000000000000000000000000000000005f8060405160208101906323b872dd60e01b825233602482015230604482015289606482015260648152610908608482610da7565b519082855af13d15610a05573d9067ffffffffffffffff82116109f1576040519161093d601f8201601f191660200184610da7565b82523d5f602084013e5b159081156109b8575b5061099557507f8b4867af7e2048ecd469383ccabde442523e381562a0586fac76d3ed642ef6e360406020968693825191825288820152a46001600355604051908152f35b60016239108960e01b03195f9081526001600160a01b0391909116600452602490fd5b80518015159250826109cd575b505087610950565b819250906020918101031261071c576020015180159081150361071c5787806109c5565b634e487b7160e01b5f52604160045260245ffd5b606090610947565b826305ca8af160e11b5f5260045260245260445ffd5b634e487b7160e01b5f52601160045260245ffd5b634e487b7160e01b5f52601260045260245ffd5b8263b315911b60e01b5f5260045260245ffd5b63f6b2911f60e01b5f5260045ffd5b5082156107c3565b506001546001600160a01b031633141561079e565b3461071c57602036600319011261071c57600480355f90815260209182526040908190208054600182015460029092015483516001600160a01b0390921682529381019190915260ff909216151590820152606090f35b3461071c575f36600319011261071c57602060405173c3274ec3f772d8534575eaad5231cf250a48b6b68152f35b3461071c57608036600319011261071c57600435610b2b610d47565b604435606435918215159283810361071c575f546001600160a01b03163303610742576001600160a01b038216908115610a5e577f31e761db432cfb8be05de4c8c1ee626ddff7a8dc515fce2324e03d31c0015a34946002610c119360405190610b9482610d8b565b81526020810187815260408201938452895f52600460205260405f209160018060a01b039051166bffffffffffffffffffffffff60a01b835416178255516001820155019051151560ff801983541691161790556040519384938491926040919493606084019560018060a01b0316845260208401521515910152565b0390a2005b3461071c575f36600319011261071c57602067ffffffffffffffff60015460a01c16604051908152f35b3461071c575f36600319011261071c576001546040516001600160a01b039091168152602090f35b3461071c575f36600319011261071c576020604051730d54755f5106bfdb43f7a35f5d49a23f940628d18152f35b3461071c5760a036600319011261071c57602061017a610cb4610d30565b606435604435602435600435610dc9565b3461071c575f36600319011261071c5760206040517f48b8303997a02118b1e6e92152af1b3ad79890bfb23cfaa05414b0632bce20de8152f35b3461071c57604036600319011261071c576020906004355f526005825260405f206024355f52825260405f20548152f35b6084359067ffffffffffffffff8216820361071c57565b602435906001600160a01b038216820361071c57565b9181601f8401121561071c5782359167ffffffffffffffff831161071c576020838186019501011161071c57565b6060810190811067ffffffffffffffff8211176109f157604052565b90601f8019910116810190811067ffffffffffffffff8211176109f157604052565b93909267ffffffffffffffff926040519460208601967f48b8303997a02118b1e6e92152af1b3ad79890bfb23cfaa05414b0632bce20de885260408701526060860152608085015260a08401521660c082015260c08152610e2b60e082610da7565b519020610e36610e75565b9060405190602082019261190160f01b84526022830152604282015260428152610e61606282610da7565b51902090565b5f198114610a235760010190565b60405160208101907f8b73c3c69bb8fe3d512ecc4cf759cc79239f7b179b0ffacaa9a75d522b39400f82527f129de1d100e9deff6caa17e890d2e39cb372ac7998e2b1eb09ed3146cf89292860408201527fad7c5bef027816a800da1736444fb58a807ef4c9603b7848673f7e3a68eb14a560608201524660808201523060a082015260a08152610e6160c082610da7565b9160401901610fc15760208101359160408201355f1a601b8110610fa1575b60ff1690601b82141580610f96575b610f8e577f7fffffffffffffffffffffffffffffff5d576e7357a4501ddfe92f46681b20a08411610f8e576020935f9360809360405193845286840152356040830152606082015282805260015afa15610711575f5190565b505050505f90565b50601c821415610f35565b601b0160ff811115610f2657634e487b7160e01b5f52601160045260245ffd5b50505f9056fea2646970667358221220052f6e3dd7b98e116b9e20ea3ac31ab83209185cecce5fb91f6391e593c481d764736f6c634300081c0033",
+  "deployedBytecode": "0x6080806040526004361015610012575f80fd5b5f905f3560e01c9081631ec8be4d14610cff5750806328bb2fbc14610cc55780632ebeb13d14610c9657806331d23b7d14610c68578063452a932014610c4057806356d9bcf314610c165780635d3ac5a314610b0f578063650e791514610ae1578063752d518114610a8a5780637650e4761461076a57806377c77760146105425780638da5cb5b1461051b5780639c3edd8214610260578063c10e2b6914610231578063c7977be7146101f6578063e0987d2f146101c7578063f5b91b7b14610182578063f698da251461015f578063fbfa77cf1461011a5763fd10ebe5146100fa575f80fd5b346101175780600319360112610117576020600254604051908152f35b80fd5b50346101175780600319360112610117576040517f00000000000000000000000000000000000000000000000000000000000000006001600160a01b03168152602090f35b5034610117578060031936011261011757602061017a610e75565b604051908152f35b50346101175780600319360112610117576040517f00000000000000000000000000000000000000000000000000000000000000006001600160a01b03168152602090f35b50346101175760203660031901126101175760ff60406020926004358152600784522054166040519015158152f35b503461011757806003193601126101175760206040517f8b73c3c69bb8fe3d512ecc4cf759cc79239f7b179b0ffacaa9a75d522b39400f8152f35b50346101175760203660031901126101175760ff60406020926004358152600684522054166040519015158152f35b50346101175760c03660031901126101175760043561027d610d47565b906044359160643561028d610d30565b9160a43567ffffffffffffffff8111610517576102ae903690600401610d5d565b9160016003540361050857600260035585885260046020526040882060ff6002604051926102db84610d8b565b80546001600160a01b031684526001810154602085015201541615801560408301526104f457516001600160a01b0391821691168181036104d9575067ffffffffffffffff85168042116104b95750604051602081019187835246604083015260608201528760808201528460a082015260a0815261035b60c082610da7565b51902093848852600660205260ff6040892054166104a5576001600160a01b039361039393929161038e9189468a610dc9565b610f07565b1680158015610491575b61047f5750808452600660205260408420600160ff19825416179055828452600760205260408420600160ff198254161790558360018060a01b037f000000000000000000000000000000000000000000000000000000000000000016803b1561047b57818091602460405180948193632eec696f60e21b83528a60048401525af1801561047057610457575b50807ff02986ad13abf4c8a44d85cf1b04bce11a4c3f82cc986fc17ef06ca3aa8dc5b391a4600160035580f35b8161046191610da7565b61046c57835f61042a565b8380fd5b6040513d84823e3d90fd5b5080fd5b630f78c75b60e01b8552600452602484fd5b5084546001600160a01b031681141561039d565b63611e5aa560e01b88526004859052602488fd5b638b47ec5960e01b89526004524267ffffffffffffffff16602452604488fd5b8890606492886302bc49c560e61b8452600452602452604452fd5b63b315911b60e01b89526004879052602489fd5b63c5f2be5160e01b8852600488fd5b8680fd5b5034610117578060031936011261011757546040516001600160a01b039091168152602090f35b503461071c57606036600319011261071c5760043560243560443567ffffffffffffffff811161071c5761057a903690600401610d5d565b929060018060a01b035f541633141580610755575b61074257600160035403610733576002600355815f52600460205260405f2060ff6002604051926105bf84610d8b565b80546001600160a01b0316845260018101546020850152015416158015604090920191909152610720575f838152600760205260409020805460ff191660011790557f00000000000000000000000000000000000000000000000000000000000000006001600160a01b031694853b1561071c575f8096602460405180998193632eec696f60e21b83528960048401525af180156107115760209686916106fb575b5060407f18fbb0fe17904d00986e979a2cc220e2bee353a313b6e91bb3555b42499750d29293610692600254610e67565b8060025582518a810191468352888583015230606083015289608083015260a082015260a081526106c460c082610da7565b51902097889583519485938c8552818d86015285850137828201840152601f01601f19168101030190a46001600355604051908152f35b61070892505f9150610da7565b5f846040610661565b6040513d5f823e3d90fd5b5f80fd5b5063b315911b60e01b5f5260045260245ffd5b63c5f2be5160e01b5f5260045ffd5b63d86ad9cf60e01b5f523360045260245ffd5b506001546001600160a01b031633141561058f565b3461071c57606036600319011261071c57600435610786610d47565b906044359160018060a01b035f541633141580610a75575b610742576001600354036107335760026003556001600160a01b031680158015610a6d575b610a5e57815f52600460205260405f206040516107df81610d8b565b60018060a01b03825416815260ff600260018401549360208401948552015416159060408215910152610a4b5767ffffffffffffffff60015460a01c168015610a37574204835f52600560205260405f20815f5260205260405f205491858301809311610a235751808311610a0d5750835f52600560205260405f20905f5260205260405f2055610871600254610e67565b918260025560405160208101904682528260408201523060608201528360808201528560a08201528460c082015260c081526108ae60e082610da7565b519020927f00000000000000000000000000000000000000000000000000000000000000005f8060405160208101906323b872dd60e01b825233602482015230604482015289606482015260648152610908608482610da7565b519082855af13d15610a05573d9067ffffffffffffffff82116109f1576040519161093d601f8201601f191660200184610da7565b82523d5f602084013e5b159081156109b8575b5061099557507f8b4867af7e2048ecd469383ccabde442523e381562a0586fac76d3ed642ef6e360406020968693825191825288820152a46001600355604051908152f35b60016239108960e01b03195f9081526001600160a01b0391909116600452602490fd5b80518015159250826109cd575b505087610950565b819250906020918101031261071c576020015180159081150361071c5787806109c5565b634e487b7160e01b5f52604160045260245ffd5b606090610947565b826305ca8af160e11b5f5260045260245260445ffd5b634e487b7160e01b5f52601160045260245ffd5b634e487b7160e01b5f52601260045260245ffd5b8263b315911b60e01b5f5260045260245ffd5b63f6b2911f60e01b5f5260045ffd5b5082156107c3565b506001546001600160a01b031633141561079e565b3461071c57602036600319011261071c57600480355f90815260209182526040908190208054600182015460029092015483516001600160a01b0390921682529381019190915260ff909216151590820152606090f35b3461071c575f36600319011261071c57602060405173c3274ec3f772d8534575eaad5231cf250a48b6b68152f35b3461071c57608036600319011261071c57600435610b2b610d47565b604435606435918215159283810361071c575f546001600160a01b03163303610742576001600160a01b038216908115610a5e577f31e761db432cfb8be05de4c8c1ee626ddff7a8dc515fce2324e03d31c0015a34946002610c119360405190610b9482610d8b565b81526020810187815260408201938452895f52600460205260405f209160018060a01b039051166bffffffffffffffffffffffff60a01b835416178255516001820155019051151560ff801983541691161790556040519384938491926040919493606084019560018060a01b0316845260208401521515910152565b0390a2005b3461071c575f36600319011261071c57602067ffffffffffffffff60015460a01c16604051908152f35b3461071c575f36600319011261071c576001546040516001600160a01b039091168152602090f35b3461071c575f36600319011261071c576020604051730d54755f5106bfdb43f7a35f5d49a23f940628d18152f35b3461071c5760a036600319011261071c57602061017a610cb4610d30565b606435604435602435600435610dc9565b3461071c575f36600319011261071c5760206040517f48b8303997a02118b1e6e92152af1b3ad79890bfb23cfaa05414b0632bce20de8152f35b3461071c57604036600319011261071c576020906004355f526005825260405f206024355f52825260405f20548152f35b6084359067ffffffffffffffff8216820361071c57565b602435906001600160a01b038216820361071c57565b9181601f8401121561071c5782359167ffffffffffffffff831161071c576020838186019501011161071c57565b6060810190811067ffffffffffffffff8211176109f157604052565b90601f8019910116810190811067ffffffffffffffff8211176109f157604052565b93909267ffffffffffffffff926040519460208601967f48b8303997a02118b1e6e92152af1b3ad79890bfb23cfaa05414b0632bce20de885260408701526060860152608085015260a08401521660c082015260c08152610e2b60e082610da7565b519020610e36610e75565b9060405190602082019261190160f01b84526022830152604282015260428152610e61606282610da7565b51902090565b5f198114610a235760010190565b60405160208101907f8b73c3c69bb8fe3d512ecc4cf759cc79239f7b179b0ffacaa9a75d522b39400f82527f129de1d100e9deff6caa17e890d2e39cb372ac7998e2b1eb09ed3146cf89292860408201527fad7c5bef027816a800da1736444fb58a807ef4c9603b7848673f7e3a68eb14a560608201524660808201523060a082015260a08152610e6160c082610da7565b9160401901610fc15760208101359160408201355f1a601b8110610fa1575b60ff1690601b82141580610f96575b610f8e577f7fffffffffffffffffffffffffffffff5d576e7357a4501ddfe92f46681b20a08411610f8e576020935f9360809360405193845286840152356040830152606082015282805260015afa15610711575f5190565b505050505f90565b50601c821415610f35565b601b0160ff811115610f2657634e487b7160e01b5f52601160045260245ffd5b50505f9056fea2646970667358221220052f6e3dd7b98e116b9e20ea3ac31ab83209185cecce5fb91f6391e593c481d764736f6c634300081c0033",
+  "methodIdentifiers": {
+    "ARBITRUM_ONE_USDG_OFT()": "650e7915",
+    "CROSS_CHAIN_REVOKE_TYPEHASH()": "28bb2fbc",
+    "EIP712_DOMAIN_TYPEHASH()": "c7977be7",
+    "ROBINHOOD_MAINNET_USDG_OFT()": "31d23b7d",
+    "broadcastGlobalRevocation(uint256,bytes32,string)": "77c77760",
+    "chainEpochBridgedUsdg(uint256,uint256)": "1ec8be4d",
+    "computeRevocationDigest(uint256,uint256,bytes32,bytes32,uint64)": "2ebeb13d",
+    "configurePeerChain(uint256,address,uint256,bool)": "5d3ac5a3",
+    "consumedPackets(bytes32)": "c10e2b69",
+    "dispatchCrossChainUsdg(uint256,address,uint256)": "7650e476",
+    "domainSeparator()": "f698da25",
+    "epochDurationSeconds()": "56d9bcf3",
+    "globallyRevokedMandates(bytes32)": "e0987d2f",
+    "guardian()": "452a9320",
+    "outboundNonce()": "fd10ebe5",
+    "owner()": "8da5cb5b",
+    "peerChains(uint256)": "752d5181",
+    "receiveCrossChainRevocation(uint256,address,bytes32,bytes32,uint64,bytes)": "9c3edd82",
+    "usdg()": "f5b91b7b",
+    "vault()": "fbfa77cf"
+  },
+  "bytecodeBytes": 4435,
+  "deployedBytes": 4093
+}

@@ -1,0 +1,186 @@
+{
+  "contractName": "IRiskKernel",
+  "sourceName": "interfaces/IRiskKernel.sol",
+  "abi": [
+    {
+      "inputs": [
+        {
+          "internalType": "uint16[]",
+          "name": "weightsBps",
+          "type": "uint16[]"
+        },
+        {
+          "internalType": "int64[]",
+          "name": "covMatrixBps2",
+          "type": "int64[]"
+        },
+        {
+          "internalType": "uint256",
+          "name": "currentNavUsdg",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint256",
+          "name": "peakNavUsdg",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint256",
+          "name": "executionPriceE8",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint256",
+          "name": "oracleMarkPriceE8",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint256",
+          "name": "oracleTwapPriceE8",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint16",
+          "name": "maxVarBps",
+          "type": "uint16"
+        },
+        {
+          "internalType": "uint16",
+          "name": "maxDrawdownBps",
+          "type": "uint16"
+        },
+        {
+          "internalType": "uint16",
+          "name": "maxSlippageBps",
+          "type": "uint16"
+        },
+        {
+          "internalType": "uint16",
+          "name": "maxAssetWeightBps",
+          "type": "uint16"
+        }
+      ],
+      "name": "evaluatePortfolioRisk",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "approved",
+          "type": "bool"
+        },
+        {
+          "internalType": "uint8",
+          "name": "reasonCode",
+          "type": "uint8"
+        },
+        {
+          "internalType": "uint32",
+          "name": "portfolioVarBps",
+          "type": "uint32"
+        },
+        {
+          "internalType": "uint32",
+          "name": "drawdownBps",
+          "type": "uint32"
+        },
+        {
+          "internalType": "uint32",
+          "name": "slippageBps",
+          "type": "uint32"
+        },
+        {
+          "internalType": "uint32",
+          "name": "maxWeightObservedBps",
+          "type": "uint32"
+        }
+      ],
+      "stateMutability": "pure",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "kernelVersion",
+      "outputs": [
+        {
+          "internalType": "string",
+          "name": "",
+          "type": "string"
+        }
+      ],
+      "stateMutability": "pure",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "digest",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "bytes",
+          "name": "signature",
+          "type": "bytes"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "pubkey",
+          "type": "bytes32"
+        }
+      ],
+      "name": "verifyEnclaveEd25519",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "valid",
+          "type": "bool"
+        },
+        {
+          "internalType": "address",
+          "name": "derivedSigner",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "pure",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "root",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "leaf",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "bytes32[]",
+          "name": "proof",
+          "type": "bytes32[]"
+        }
+      ],
+      "name": "verifyPolicyMerkleProof",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "valid",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "pure",
+      "type": "function"
+    }
+  ],
+  "bytecode": "0x",
+  "deployedBytecode": "0x",
+  "methodIdentifiers": {
+    "evaluatePortfolioRisk(uint16[],int64[],uint256,uint256,uint256,uint256,uint256,uint16,uint16,uint16,uint16)": "0124f5f2",
+    "kernelVersion()": "e2cbf950",
+    "verifyEnclaveEd25519(bytes32,bytes,bytes32)": "8f22a709",
+    "verifyPolicyMerkleProof(bytes32,bytes32,bytes32[])": "7a5187a2"
+  },
+  "bytecodeBytes": 0,
+  "deployedBytes": 0
+}
