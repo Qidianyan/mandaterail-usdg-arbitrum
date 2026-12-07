@@ -18,18 +18,20 @@
     "test:rpc": "node --test test/rpc_node.e2e.test.mjs",
     "bench:gas": "node scripts/benchmark_gas.mjs",
     "node:local": "node scripts/local_evm_node.mjs",
+    "start": "node scripts/local_evm_node.mjs",
     "deploy:arbitrum-sepolia": "node scripts/deploy_arbitrum_sepolia.mjs",
     "deploy:robinhood-testnet": "node scripts/deploy_robinhood_testnet.mjs",
     "build:frontend": "npm --prefix frontend run build",
-    "test:all": "npm run compile && npm run build:stylus && npm run test:stylus && npm run test:contracts && npm run test:attacks && npm run test:fuzz && npm run bench:gas && npm run test:rpc && npm run build:frontend"
+    "test:deploy": "node --test test/deploy_readiness.test.mjs",
+    "test:all": "npm run compile && npm run build:stylus && npm run test:stylus && npm run test:contracts && npm run test:attacks && npm run test:fuzz && npm run bench:gas && npm run test:rpc && npm run build:frontend && npm run test:deploy"
   },
   "dependencies": {
-    "viem": "^2.30.0"
-  },
-  "devDependencies": {
     "@ethereumjs/common": "latest",
     "@ethereumjs/evm": "latest",
     "@ethereumjs/util": "latest",
+    "viem": "^2.30.0"
+  },
+  "devDependencies": {
     "@types/node": "^22.0.0",
     "solc": "0.8.28",
     "typescript": "^5.8.2"

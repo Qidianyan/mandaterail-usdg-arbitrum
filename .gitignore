@@ -8,7 +8,11 @@ coverage/
 *.key
 stylus_risk_kernel/target/
 artifacts/local_deployment.json
+artifacts/deployment_*.json
 frontend/node_modules/
 frontend/dist/
+.design-lint/
 .DS_Store
 *.log
+*.mp4
+*.wav

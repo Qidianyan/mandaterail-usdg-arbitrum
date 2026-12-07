@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { bytesToHex, encodeAbiParameters, getAddress, hexToBytes, keccak256, parseAbiParameters, stringToHex, toHex } from "viem";
 import {
   ARBITRUM_SEPOLIA_CHAIN_ID,
@@ -18,11 +19,44 @@ import {
 
 const ZERO_BYTES32 = "0x0000000000000000000000000000000000000000000000000000000000000000";
 
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const DEFAULT_STATIC_DIR = path.resolve(__dirname, "..", "frontend", "dist");
+const MAX_RPC_BODY_BYTES = 1_048_576;
+
+const MIME_TYPES = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "application/javascript; charset=utf-8",
+  ".mjs": "application/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".webp": "image/webp",
+  ".ico": "image/x-icon",
+  ".wasm": "application/wasm",
+  ".txt": "text/plain; charset=utf-8",
+  ".woff2": "font/woff2",
+};
+
 function toBigIntJson(obj) {
   return JSON.stringify(obj, (_k, v) => (typeof v === "bigint" ? v.toString() : v));
 }
 
-export async function startLocalMandateRailNode({ port = 8545, host = "127.0.0.1", quiet = false } = {}) {
+function resolveStaticDir(explicitDir) {
+  const candidate = explicitDir !== undefined ? explicitDir : process.env.MANDATERAIL_STATIC_DIR || DEFAULT_STATIC_DIR;
+  if (!candidate) return null;
+  const resolved = path.resolve(candidate);
+  return fs.existsSync(path.join(resolved, "index.html")) ? resolved : null;
+}
+
+export async function startLocalMandateRailNode({
+  port = Number(process.env.PORT || 8545),
+  host = process.env.HOST || "127.0.0.1",
+  staticDir,
+  quiet = false,
+} = {}) {
   const suite = await deployFullMandateRailSuite({
     chainId: ROBINHOOD_TESTNET_CHAIN_ID,
     useStylusKernel: true,
@@ -385,10 +419,74 @@ export async function startLocalMandateRailNode({ port = 8545, host = "127.0.0.1
     }
   }
 
-  const server = http.createServer((req, res) => {
+  const resolvedStaticDir = resolveStaticDir(staticDir);
+
+  function setSecurityHeaders(res) {
     res.setHeader("Access-Control-Allow-Origin", "*");
-    res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+    res.setHeader("Access-Control-Allow-Methods", "GET, HEAD, POST, OPTIONS");
     res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("X-Frame-Options", "SAMEORIGIN");
+    res.setHeader("Referrer-Policy", "no-referrer");
+  }
+
+  function serveStatic(req, res, pathname) {
+    if (!resolvedStaticDir) return false;
+    let decoded;
+    try {
+      decoded = decodeURIComponent(pathname);
+    } catch {
+      res.writeHead(400, { "Content-Type": "text/plain; charset=utf-8" });
+      res.end("Bad Request");
+      return true;
+    }
+    if (decoded.includes("\0") || decoded.includes("..")) {
+      res.writeHead(403, { "Content-Type": "text/plain; charset=utf-8" });
+      res.end("Forbidden");
+      return true;
+    }
+
+    const relPath = decoded === "/" ? "index.html" : decoded.replace(/^\/+/, "");
+    const candidate = path.resolve(resolvedStaticDir, relPath);
+    if (candidate !== resolvedStaticDir && !candidate.startsWith(`${resolvedStaticDir}${path.sep}`)) {
+      res.writeHead(403, { "Content-Type": "text/plain; charset=utf-8" });
+      res.end("Forbidden");
+      return true;
+    }
+
+    let targetFile = candidate;
+    let isFallback = false;
+    if (!fs.existsSync(targetFile) || fs.statSync(targetFile).isDirectory()) {
+      const ext = path.extname(relPath);
+      if (ext || relPath.startsWith("mandaterail/") || relPath.startsWith("rpc")) {
+        return false;
+      }
+      targetFile = path.join(resolvedStaticDir, "index.html");
+      isFallback = true;
+    }
+
+    const ext = path.extname(targetFile).toLowerCase();
+    const contentType = MIME_TYPES[ext] || "application/octet-stream";
+    const cacheControl =
+      !isFallback && relPath.startsWith("assets/")
+        ? "public, max-age=31536000, immutable"
+        : "no-cache";
+    const payload = fs.readFileSync(targetFile);
+    res.writeHead(200, {
+      "Content-Type": contentType,
+      "Content-Length": payload.length,
+      "Cache-Control": cacheControl,
+    });
+    if (req.method === "HEAD") {
+      res.end();
+    } else {
+      res.end(payload);
+    }
+    return true;
+  }
+
+  const server = http.createServer((req, res) => {
+    setSecurityHeaders(res);
 
     if (req.method === "OPTIONS") {
       res.writeHead(204);
@@ -396,66 +494,121 @@ export async function startLocalMandateRailNode({ port = 8545, host = "127.0.0.1
       return;
     }
 
-    if (req.method === "GET" && req.url === "/mandaterail/bootstrap") {
-      res.writeHead(200, { "Content-Type": "application/json" });
-      res.end(toBigIntJson(bootstrapPayload()));
+    const rawUrl = req.url || "/";
+    let pathname = "/";
+    try {
+      pathname = new URL(rawUrl, "http://127.0.0.1").pathname;
+    } catch {
+      res.writeHead(400, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ error: "Invalid request URL" }));
       return;
     }
 
-    if (req.method === "GET" && req.url === "/health") {
-      res.writeHead(200, { "Content-Type": "application/json" });
-      res.end(JSON.stringify({ status: "ok", chainId: evm.chainId, stylusCalls: evm.stylusCallCount }));
+    if ((req.method === "GET" || req.method === "HEAD") && (pathname === "/healthz" || pathname === "/health")) {
+      const payload = JSON.stringify({
+        status: "ok",
+        service: "mandaterail-usdg",
+        chainId: evm.chainId,
+        stylusKernel: STYLUS_RISK_KERNEL_ADDRESS,
+        stylusWasmBrotliBytes: wasmInfo.brotliBytes,
+        stylusCalls: evm.stylusCallCount,
+        staticReady: Boolean(resolvedStaticDir),
+      });
+      res.writeHead(200, {
+        "Content-Type": "application/json; charset=utf-8",
+        "Content-Length": Buffer.byteLength(payload),
+        "Cache-Control": "no-store",
+      });
+      if (req.method === "HEAD") {
+        res.end();
+      } else {
+        res.end(payload);
+      }
       return;
     }
 
-    if (req.method === "POST") {
+    if (req.method === "GET" && pathname === "/mandaterail/bootstrap") {
+      const payload = toBigIntJson(bootstrapPayload());
+      res.writeHead(200, {
+        "Content-Type": "application/json; charset=utf-8",
+        "Cache-Control": "no-store",
+      });
+      res.end(payload);
+      return;
+    }
+
+    if (req.method === "POST" && (pathname === "/" || pathname === "/rpc")) {
       let body = "";
+      let bodyBytes = 0;
+      let aborted = false;
       req.on("data", (chunk) => {
+        bodyBytes += chunk.length;
+        if (bodyBytes > MAX_RPC_BODY_BYTES) {
+          aborted = true;
+          res.writeHead(413, { "Content-Type": "application/json" });
+          res.end(JSON.stringify({ jsonrpc: "2.0", id: null, error: { code: -32600, message: "Payload too large" } }));
+          req.destroy();
+          return;
+        }
         body += chunk;
       });
       req.on("end", async () => {
+        if (aborted) return;
         try {
           const parsed = JSON.parse(body);
           const response = Array.isArray(parsed)
             ? await Promise.all(parsed.map((item) => handleRpc(item)))
             : await handleRpc(parsed);
-          res.writeHead(200, { "Content-Type": "application/json" });
+          res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
           res.end(JSON.stringify(response));
         } catch (err) {
-          res.writeHead(400, { "Content-Type": "application/json" });
+          res.writeHead(400, { "Content-Type": "application/json; charset=utf-8" });
           res.end(JSON.stringify({ jsonrpc: "2.0", id: null, error: { code: -32700, message: err.message } }));
         }
       });
       return;
     }
 
-    res.writeHead(404);
+    if ((req.method === "GET" || req.method === "HEAD") && rawUrl.includes("..")) {
+      res.writeHead(403, { "Content-Type": "text/plain; charset=utf-8" });
+      res.end("Forbidden");
+      return;
+    }
+
+    if ((req.method === "GET" || req.method === "HEAD") && serveStatic(req, res, pathname)) {
+      return;
+    }
+
+    res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
     res.end("Not Found");
   });
 
   await new Promise((resolve) => server.listen(port, host, resolve));
   const actualPort = server.address().port;
-  const rpcUrl = `http://${host}:${actualPort}`;
+  const rpcUrl = `http://${host === "0.0.0.0" ? "127.0.0.1" : host}:${actualPort}`;
   if (!quiet) {
-    console.log(`[MandateRail Local Stylus-EVM Node] Listening on ${rpcUrl} (Chain ID ${ROBINHOOD_TESTNET_CHAIN_ID})`);
+    console.log(`[MandateRail Stylus-EVM Clearing Node] Listening on http://${host}:${actualPort} (Chain ID ${ROBINHOOD_TESTNET_CHAIN_ID})`);
     console.log(`  Vault:         ${vault.address}`);
     console.log(`  Stylus Kernel: ${STYLUS_RISK_KERNEL_ADDRESS} (${wasmInfo.rawBytes} B raw / ${wasmInfo.brotliBytes} B brotli)`);
     console.log(`  Policy Router: ${router.address}`);
+    console.log(`  Health Probe:  ${rpcUrl}/healthz`);
     console.log(`  Bootstrap API: ${rpcUrl}/mandaterail/bootstrap`);
+    console.log(`  JSON-RPC:      ${rpcUrl}/rpc`);
+    console.log(`  Static UI:     ${resolvedStaticDir ? resolvedStaticDir : "disabled (build frontend first)"}`);
   }
 
   return {
     server,
     port: actualPort,
     rpcUrl,
+    staticDir: resolvedStaticDir,
     bootstrapPayload,
     close: () => new Promise((resolve) => server.close(resolve)),
   };
 }
 
-import { fileURLToPath } from "node:url";
-
-if (path.resolve(process.argv[1] || "") === fileURLToPath(import.meta.url)) {
+if (path.resolve(process.argv[1] || "") === __filename) {
   const port = Number(process.env.PORT || 8545);
-  await startLocalMandateRailNode({ port });
+  const host = process.env.HOST || "127.0.0.1";
+  await startLocalMandateRailNode({ port, host });
 }

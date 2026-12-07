@@ -35,12 +35,14 @@ export function ExecutionLedger({ entries }: ExecutionLedgerProps) {
               ) : (
                 entries.map((entry) => (
                   <tr key={entry.id}>
-                    <td className="mono-code nowrap-code">{entry.timestamp}</td>
-                    <td>
-                      <strong>{entry.action}</strong>
-                      <div style={{ fontSize: 11, color: "var(--text-muted)" }}>{entry.detail}</div>
+                    <td data-label="Time (UTC)" className="mono-code nowrap-code">{entry.timestamp}</td>
+                    <td data-label="Intent">
+                      <div>
+                        <strong>{entry.action}</strong>
+                        <div style={{ fontSize: 12, color: "var(--text-muted)" }}>{entry.detail}</div>
+                      </div>
                     </td>
-                    <td>
+                    <td data-label="Verdict">
                       <span
                         className={`verdict-tag ${
                           entry.verdict === "SETTLED"
@@ -57,9 +59,9 @@ export function ExecutionLedger({ entries }: ExecutionLedgerProps) {
                           : "Synced"}
                       </span>
                     </td>
-                    <td className="mono-code">{entry.proofCode}</td>
-                    <td className="num-col mono-code nowrap-code">{entry.gasUsed ?? "—"}</td>
-                    <td className="mono-code nowrap-code">
+                    <td data-label="Proof" className="mono-code">{entry.proofCode}</td>
+                    <td data-label="Gas" className="num-col mono-code nowrap-code">{entry.gasUsed ?? "—"}</td>
+                    <td data-label="TX Hash" className="mono-code nowrap-code">
                       {entry.txHash
                         ? `${entry.txHash.slice(0, 8)}…${entry.txHash.slice(-4)}`
                         : "REVERTED"}

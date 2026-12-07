@@ -1,0 +1,17 @@
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+node_modules
+frontend/node_modules
+frontend/dist
+stylus_risk_kernel/target
+artifacts/local_deployment.json
+artifacts/deployment_*.json
+*.log
+*.mp4
+*.wav
+*.pem
+*.key
+.DS_Store

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ExecutionLedger } from "./components/ExecutionLedger";
 import { type DryRunPreview, FirewallSimulator } from "./components/FirewallSimulator";
 import { RiskMetricsDeck } from "./components/RiskMetricsDeck";
@@ -6,6 +6,7 @@ import { StylusGasBenchmark } from "./components/StylusGasBenchmark";
 import { TopRailHeader } from "./components/TopRailHeader";
 import {
   ABIS,
+  BOOTSTRAP_URL,
   LOCAL_RPC_URL,
   NETWORKS,
   ZERO_BYTES32,
@@ -37,6 +38,7 @@ export function App() {
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
   const [dryRun, setDryRun] = useState<DryRunPreview | null>(null);
   const [auditLog, setAuditLog] = useState<AuditEntry[]>([]);
+  const syncSeqRef = useRef(0);
 
   const appendAudit = useCallback((entry: Omit<AuditEntry, "id" | "timestamp">) => {
     setAuditLog((prev) => [
@@ -51,20 +53,26 @@ export function App() {
 
   const syncState = useCallback(
     async (activeNet: NetworkKey) => {
+      const reqId = ++syncSeqRef.current;
       setErrorBanner(null);
       if (activeNet !== "local-stylus-evm") {
         setBoot(null);
         setSnapshot(null);
+        setPublicHeadBlock(null);
+        setPublicUsdgDeployed(null);
+        setConnected(false);
         try {
           const { publicClient, cfg } = createClients(activeNet);
           const [blockNum, usdgCode] = await Promise.all([
             publicClient.getBlockNumber(),
             publicClient.getCode({ address: cfg.canonicalUsdg }),
           ]);
+          if (syncSeqRef.current !== reqId) return;
           setPublicHeadBlock(blockNum.toString());
           setPublicUsdgDeployed(Boolean(usdgCode && usdgCode !== "0x"));
           setConnected(true);
         } catch (err) {
+          if (syncSeqRef.current !== reqId) return;
           setConnected(false);
           setPublicHeadBlock(null);
           setPublicUsdgDeployed(null);
@@ -76,9 +84,10 @@ export function App() {
       }
 
       try {
-        const res = await fetch(`${LOCAL_RPC_URL}/mandaterail/bootstrap`);
+        const res = await fetch(BOOTSTRAP_URL);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = (await res.json()) as BootstrapData;
+        if (syncSeqRef.current !== reqId) return;
         setBoot(data);
 
         const { publicClient } = createClients("local-stylus-evm");
@@ -232,6 +241,7 @@ export function App() {
           ],
         });
 
+        if (syncSeqRef.current !== reqId) return;
         setSnapshot({
           kernelVersion: String(kernelVersion),
           blockNumber,
@@ -258,6 +268,7 @@ export function App() {
         });
         setConnected(true);
       } catch {
+        if (syncSeqRef.current !== reqId) return;
         setConnected(false);
         setBoot(null);
         setSnapshot(null);
@@ -661,11 +672,12 @@ export function App() {
         {!connected && isLocal && (
           <div className="banner-notice" role="status">
             <div>
-              <strong>Local Stylus-EVM Node Not Detected at {LOCAL_RPC_URL}</strong>
+              <strong>Stylus-EVM Clearing Node Not Detected at {LOCAL_RPC_URL}</strong>
               <div style={{ fontSize: 12, marginTop: 2 }}>
-                Start the real local EVM + compiled Rust Stylus WASM RPC server with{" "}
-                <span className="mono-code">npm run node:local</span>, or switch the header network
-                selector to inspect live Arbitrum Sepolia / Robinhood Chain Testnet public RPCs.
+                Start the real EVM + compiled Rust Stylus WASM RPC server with{" "}
+                <span className="mono-code">npm run node:local</span> (or open the hosted HTTPS
+                clearing desk), or switch the header network selector to inspect live Arbitrum
+                Sepolia / Robinhood Chain Testnet public RPCs.
               </div>
             </div>
             <button type="button" className="btn" onClick={() => void syncState(network)}>

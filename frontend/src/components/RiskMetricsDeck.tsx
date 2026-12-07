@@ -14,10 +14,10 @@ export function RiskMetricsDeck({ snapshot }: RiskMetricsDeckProps) {
         </div>
         <div className="panel-body">
           <p style={{ margin: 0, color: "var(--text-muted)", fontSize: "13px" }}>
-            Connect to <span className="mono-code">http://127.0.0.1:8545</span> via{" "}
-            <span className="mono-code">npm run node:local</span> to inspect live Paxos USDG
-            reserves, Robinhood Chain RWA holdings, 99% parametric VaR, and HWM drawdown telemetry
-            directly from on-chain state.
+            Connect to the Stylus-EVM Clearing Node via{" "}
+            <span className="mono-code">npm run node:local</span> (or hosted HTTPS service) to
+            inspect live Paxos USDG reserves, Robinhood Chain RWA holdings, 99% parametric VaR, and
+            HWM drawdown telemetry directly from on-chain state.
           </p>
         </div>
       </section>
@@ -119,17 +119,17 @@ export function RiskMetricsDeck({ snapshot }: RiskMetricsDeckProps) {
             <tbody>
               {snapshot.holdings.map((h) => (
                 <tr key={h.address}>
-                  <td>
+                  <td data-label="Asset">
                     <strong>{h.symbol}</strong>
                   </td>
-                  <td className="num-col">
+                  <td data-label="Balance" className="num-col">
                     {h.symbol === "USDG"
                       ? h.balanceFormatted.toLocaleString("en-US", { maximumFractionDigits: 2 })
                       : h.balanceFormatted.toFixed(3)}
                   </td>
-                  <td className="num-col">{formatUsd(h.markPriceUsd)}</td>
-                  <td className="num-col">{formatUsd(h.valueUsdg)}</td>
-                  <td className="num-col">{(h.weightBps / 100).toFixed(2)}%</td>
+                  <td data-label="Oracle Mark" className="num-col">{formatUsd(h.markPriceUsd)}</td>
+                  <td data-label="Value (USDG)" className="num-col">{formatUsd(h.valueUsdg)}</td>
+                  <td data-label="Weight" className="num-col">{(h.weightBps / 100).toFixed(2)}%</td>
                 </tr>
               ))}
             </tbody>

@@ -1,0 +1,25 @@
+# Render Blueprint for MandateRail USDG
+# Arbitrum Open House Sao Paulo: Online Buildathon (Arbitrum + Robinhood Chain + Paxos USDG)
+# One-click public HTTPS deployment in Render Singapore region serving the Swiss USDG
+# Clearing Desk UI, live compiled Arbitrum Stylus Rust WASM Risk-Kernel JSON-RPC (/rpc),
+# bootstrap metadata (/mandaterail/bootstrap), and GET/HEAD /healthz liveness probe.
+
+services:
+  - type: web
+    name: mandaterail-usdg-arbitrum
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: free
+    region: singapore
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: OMP_NUM_THREADS
+        value: "1"
+      - key: MANDATERAIL_STATIC_DIR
+        value: /app/frontend/dist

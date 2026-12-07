@@ -35,6 +35,7 @@
   --bg-tray: var(--ref-paper-100);
   --border-hairline: var(--ref-rule-200);
   --border-strong: var(--ref-rule-300);
+  --border-control: var(--ref-ink-500);
 
   --text-primary: var(--ref-ink-950);
   --text-secondary: var(--ref-ink-800);

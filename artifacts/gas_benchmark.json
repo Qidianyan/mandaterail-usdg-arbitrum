@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T18:10:42.283Z",
+  "generatedAt": "2026-12-07T16:19:49.134Z",
   "methodology": "Solidity EVM gas measured directly via @ethereumjs/evm (Cancun hardfork, solc 0.8.28 viaIR optimizer=200); Stylus Rust WASM executed directly via compiled wasm32-unknown-unknown binary under Arbitrum Nitro vm_hooks with calibrated ArbWasm ink-to-gas budget.",
   "stylusBinary": {
     "target": "wasm32-unknown-unknown",

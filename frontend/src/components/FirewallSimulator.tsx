@@ -74,7 +74,7 @@ export function FirewallSimulator({
             onClick={onPromptInjectionAttack}
             disabled={disabled}
           >
-            {busy ? "Executing On-Chain..." : "Launch Prompt-Injection Drain ($50k USDG)"}
+            {busy ? "Executing On-Chain..." : "Launch $50k Drain Attack"}
           </button>
         </div>
 
@@ -151,14 +151,14 @@ export function FirewallSimulator({
                 disabled={disabled}
               >
                 {(boot?.equities ?? [
-                  { symbol: "tTSLA", name: "Tokenized Tesla" },
-                  { symbol: "tAMZN", name: "Tokenized Amazon" },
-                  { symbol: "tPLTR", name: "Tokenized Palantir" },
-                  { symbol: "tNFLX", name: "Tokenized Netflix" },
-                  { symbol: "tAMD", name: "Tokenized AMD" },
+                  { symbol: "tTSLA", name: "Tesla" },
+                  { symbol: "tAMZN", name: "Amazon" },
+                  { symbol: "tPLTR", name: "Palantir" },
+                  { symbol: "tNFLX", name: "Netflix" },
+                  { symbol: "tAMD", name: "AMD" },
                 ]).map((eq) => (
                   <option key={eq.symbol} value={eq.symbol}>
-                    {eq.symbol} ({eq.name})
+                    {eq.symbol} · {eq.name.replace(/^(Robinhood\s+)?Tokenized\s+/i, "")}
                   </option>
                 ))}
               </select>

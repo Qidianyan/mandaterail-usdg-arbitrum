@@ -24,7 +24,7 @@ Autonomous AI agents managing on-chain treasuries fail catastrophically under pr
    - Aligned with canonical Paxos USDG LayerZero OFT rails (`Arbitrum One`, `Arbitrum Sepolia`, `Robinhood Chain`).
    - Enforces per-epoch cross-chain USDG transfer caps and **1-click cross-chain mandate revocation** (freezing a compromised agent on Arbitrum immediately propagates an EIP-712 revocation envelope to freeze Robinhood Chain execution).
 4. **Live Swiss Clearing Desk UI (`frontend/`)**:
-   - React + TypeScript + `viem` command desk wired directly to a real local Stylus-enabled EVM JSON-RPC node (`scripts/local_evm_node.mjs` running `@ethereumjs/evm` + compiled `mandate_rail_stylus_kernel.wasm`) and public Arbitrum Sepolia / Robinhood Chain Testnet RPC inspectors.
+   - React + TypeScript + `viem` command desk (`sloplint`: **0 FAIL / 0 REFLEX / 0 WARN**, Playwright E2E across `1440×900` & `375×812` with `0` console/page/network errors and `0px` overflow) served over same-origin HTTP/HTTPS alongside the real Stylus-enabled EVM JSON-RPC node (`/rpc`, `/mandaterail/bootstrap`, `GET`/`HEAD /healthz`) and public Arbitrum Sepolia / Robinhood Chain Testnet RPC inspectors — **zero hardcoded `localhost` origins** in browser code.
 
 ---
 
@@ -77,35 +77,55 @@ Reproduce anytime via `npm run bench:gas`:
 npm install && npm --prefix frontend install
 
 # 2. Run the full zero-mock verification pipeline:
-#    Solidity 0.8.28 compile + Rust Stylus wasm32 build + 2,500 Rust tests
-#    + Integration tests + 6 Adversarial Attack simulations + 10,000 Property/Differential Fuzz tests
-#    + Gas benchmark + Live JSON-RPC E2E + Frontend production build
-npm run test:all
+#    Solidity 0.8.28 compile (14 contracts, 0 warnings) + Rust Stylus wasm32 build (15,634 B Brotli)
+#    + 2,500 Rust property tests + Integration tests + 6/6 Adversarial Attack simulations
+#    + 10,000 Property/Differential Fuzz tests (12,500 total fuzz invariants)
+#    + Gas benchmark + Live JSON-RPC E2E + Frontend production build + Deploy readiness checks
+OMP_NUM_THREADS=1 npm run test:all
 ```
 
-### Run Live Local Stylus-EVM Node + Interactive Clearing Desk UI
+### Run Unified Stylus-EVM Node + Interactive Clearing Desk UI (Single Origin)
 
 ```bash
-# Terminal 1: Start real local EVM + compiled Rust Stylus WASM JSON-RPC node on http://127.0.0.1:8545
-npm run node:local
+# Build frontend once, then serve UI + JSON-RPC (/rpc) + /healthz on one port (http://127.0.0.1:8545)
+npm run build:frontend
+npm start
 
-# Terminal 2: Launch Clearing Desk UI on http://127.0.0.1:5173
+# Or run live HMR frontend dev server (proxies /rpc, /mandaterail, /healthz -> http://127.0.0.1:8545)
+npm run node:local
 npm --prefix frontend run dev
 ```
 
+### One-Click Public HTTPS Deployment (Render Free Docker — Singapore)
+
+This repository includes a production multi-stage non-root [`Dockerfile`](./Dockerfile) (compiling the zero-dependency Rust Stylus WASM kernel, Solidity `0.8.28` artifacts, and Vite SPA into a slim non-root `node:22-slim` runtime) and a Singapore [`render.yaml`](./render.yaml) Blueprint:
+
+- **Region**: `singapore` (`plan: free`, `runtime: docker`)
+- **Health Probe**: `GET` / `HEAD /healthz` (verifies EVM chain ID, Brotli WASM cap compliance, and built SPA readiness)
+- **Same-Origin Architecture**: Browser fetches `/mandaterail/bootstrap` and dispatches JSON-RPC calls to `/rpc` on the active HTTPS origin (`0` hardcoded `localhost` / `127.0.0.1` URLs in frontend source or bundle).
+- **Local Docker Check**: `docker build -t mandaterail-usdg . && docker run -p 8545:8545 mandaterail-usdg`
+
 ### One-Command Testnet Deployment (Arbitrum Sepolia & Robinhood Chain Testnet)
 
+> **Security & Honesty Policy**: This repository never commits private keys, mnemonics, RPC API keys, or fabricated transaction hashes. Run `--dry-run` anytime with zero gas to probe live public RPCs; supply an ephemeral funded testnet `DEPLOYER_PRIVATE_KEY` in a gitignored `.env` to broadcast live transactions and record verifiable explorer receipts locally.
+
 ```bash
-# Dry-run live RPC preflight (zero gas, no private key required)
+# 1. Live dual-chain RPC preflight (zero gas, no private key required)
 node scripts/deploy_arbitrum_sepolia.mjs --dry-run
 node scripts/deploy_robinhood_testnet.mjs --dry-run
 
-# Live broadcast (export ephemeral funded testnet DEPLOYER_PRIVATE_KEY in .env first)
+# 2. Live broadcast (export ephemeral funded testnet DEPLOYER_PRIVATE_KEY in .env first)
 cp .env.example .env
-# Edit .env with ephemeral testnet key funded via Arbitrum Sepolia / faucet.testnet.chain.robinhood.com
+# Fund ephemeral testnet wallet on Arbitrum Sepolia + https://faucet.testnet.chain.robinhood.com
 set -a && source .env && set +a
 npm run deploy:arbitrum-sepolia
 npm run deploy:robinhood-testnet
+
+# 3. Optional: Activate compiled Rust Stylus WASM directly on Arbitrum Sepolia ArbWasm
+cargo stylus deploy \
+  --wasm-file stylus_risk_kernel/target/wasm32-unknown-unknown/release/mandate_rail_stylus_kernel.wasm \
+  --endpoint https://sepolia-rollup.arbitrum.io/rpc \
+  --private-key "$DEPLOYER_PRIVATE_KEY"
 ```
 
 ---

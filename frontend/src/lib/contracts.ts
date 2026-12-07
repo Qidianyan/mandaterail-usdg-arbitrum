@@ -15,8 +15,20 @@ export { ABIS, BENCHMARK_SNAPSHOT };
 export const ZERO_BYTES32: Hex =
   "0x0000000000000000000000000000000000000000000000000000000000000000";
 
-export const LOCAL_RPC_URL =
-  (import.meta.env.VITE_LOCAL_RPC_URL as string | undefined) || "http://127.0.0.1:8545";
+function resolveNodeOrigin(): string {
+  const configured = (import.meta.env.VITE_LOCAL_RPC_URL as string | undefined)?.trim();
+  if (configured) return configured.replace(/\/+$/, "");
+  if (typeof window !== "undefined" && window.location?.origin) {
+    return window.location.origin.replace(/\/+$/, "");
+  }
+  return "";
+}
+
+export const NODE_API_BASE = resolveNodeOrigin();
+export const LOCAL_RPC_URL = NODE_API_BASE ? `${NODE_API_BASE}/rpc` : "/rpc";
+export const BOOTSTRAP_URL = NODE_API_BASE
+  ? `${NODE_API_BASE}/mandaterail/bootstrap`
+  : "/mandaterail/bootstrap";
 
 export type NetworkKey = "local-stylus-evm" | "robinhood-testnet" | "arbitrum-sepolia";
 
@@ -32,7 +44,7 @@ export const NETWORKS: Record<
   }
 > = {
   "local-stylus-evm": {
-    label: "Local Stylus-EVM Node (46630)",
+    label: "Stylus-EVM Clearing Node (46630)",
     chainId: 46630,
     rpcUrl: LOCAL_RPC_URL,
     explorerUrl: "https://explorer.testnet.chain.robinhood.com",
