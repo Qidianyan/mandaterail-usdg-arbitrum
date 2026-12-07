@@ -116,8 +116,6 @@ test("DEPLOY READINESS 2: Zero hardcoded localhost or 127.0.0.1 in frontend sour
   const distFiles = walkFiles(distDir).filter((f) => /\.(html|js|css)$/.test(f));
   for (const file of distFiles) {
     const content = fs.readFileSync(file, "utf8");
-    // Only scan our own app chunks (exclude viem vendor error-doc strings if any)
-    if (path.basename(file).startsWith("viem-")) continue;
     assert.doesNotMatch(content, forbidden, `Hardcoded localhost/127.0.0.1 found in built bundle ${path.relative(CODE_ROOT, file)}`);
   }
 });
@@ -128,9 +126,23 @@ test("DEPLOY READINESS 3: Production multi-stage non-root Dockerfile, .dockerign
   assert.match(dockerfile, /AS contracts-builder/);
   assert.match(dockerfile, /AS frontend-builder/);
   assert.match(dockerfile, /AS runtime/);
+  assert.match(dockerfile, /npm ci --omit=dev/);
   assert.match(dockerfile, /USER mandaterail/);
   assert.match(dockerfile, /HEALTHCHECK[\s\S]*\/healthz/);
   assert.match(dockerfile, /HOST=0\.0\.0\.0/);
+
+  // Deterministic lockfiles & zero "latest" dependency pins
+  assert.ok(fs.existsSync(path.join(CODE_ROOT, "package-lock.json")), "package-lock.json must exist");
+  assert.ok(
+    fs.existsSync(path.join(CODE_ROOT, "frontend", "package-lock.json")),
+    "frontend/package-lock.json must exist",
+  );
+  const pkg = JSON.parse(fs.readFileSync(path.join(CODE_ROOT, "package.json"), "utf8"));
+  for (const section of [pkg.dependencies || {}, pkg.devDependencies || {}]) {
+    for (const [dep, ver] of Object.entries(section)) {
+      assert.notEqual(ver, "latest", `Unpinned "latest" dependency forbidden: ${dep}`);
+    }
+  }
 
   const dockerignore = fs.readFileSync(path.join(CODE_ROOT, ".dockerignore"), "utf8");
   assert.match(dockerignore, /^\.env$/m);
@@ -139,6 +151,7 @@ test("DEPLOY READINESS 3: Production multi-stage non-root Dockerfile, .dockerign
 
   const renderYaml = fs.readFileSync(path.join(CODE_ROOT, "render.yaml"), "utf8");
   assert.match(renderYaml, /runtime:\s*docker/);
+  assert.match(renderYaml, /branch:\s*main/);
   assert.match(renderYaml, /plan:\s*free/);
   assert.match(renderYaml, /region:\s*singapore/);
   assert.match(renderYaml, /healthCheckPath:\s*\/healthz/);

@@ -19,8 +19,8 @@ RUN CARGO_BUILD_JOBS=2 cargo build \
 
 FROM node:22-slim AS contracts-builder
 WORKDIR /build
-COPY package.json ./
-RUN npm install --no-audit --no-fund
+COPY package.json package-lock.json ./
+RUN npm ci --no-audit --no-fund
 COPY contracts ./contracts
 COPY scripts/compile.mjs ./scripts/compile.mjs
 COPY artifacts/gas_benchmark.json ./artifacts/gas_benchmark.json
@@ -28,8 +28,8 @@ RUN npm run compile
 
 FROM node:22-slim AS frontend-builder
 WORKDIR /build/frontend
-COPY frontend/package.json ./
-RUN npm install --no-audit --no-fund
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci --no-audit --no-fund
 COPY frontend/index.html frontend/tsconfig.json frontend/vite.config.ts ./
 COPY frontend/src ./src
 RUN npm run build
@@ -45,8 +45,8 @@ ENV NODE_ENV=production \
 
 RUN useradd --create-home --shell /usr/sbin/nologin mandaterail
 
-COPY package.json README.md LICENSE ./
-RUN npm install --omit=dev --no-audit --no-fund
+COPY package.json package-lock.json README.md LICENSE ./
+RUN npm ci --omit=dev --no-audit --no-fund
 
 COPY contracts ./contracts
 COPY scripts ./scripts

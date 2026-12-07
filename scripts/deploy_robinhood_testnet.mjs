@@ -8,7 +8,10 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const CODE_ROOT = path.resolve(__dirname, "..");
 const ARTIFACTS_DIR = path.join(CODE_ROOT, "artifacts");
 
-// Verified Robinhood Chain Testnet (Arbitrum Orbit L2) configuration
+// Verified Robinhood Chain Testnet (Arbitrum Orbit L2, chainId 46630) configuration
+// Note: addresses below are canonical Robinhood Chain Mainnet (4663) references;
+// this script explicitly checks eth_getCode on 46630 and auto-deploys UsdgToken.sol
+// whenever no canonical USDG bytecode is present on testnet.
 const ROBINHOOD_TESTNET_CHAIN = defineChain({
   id: 46630,
   name: "Robinhood Chain Testnet",
@@ -56,22 +59,36 @@ async function main() {
     transport: http(rpcUrl),
   });
 
+  const usdgTarget = process.env.ROBINHOOD_TESTNET_USDG || CANONICAL_RH_USDG;
   console.log("=== MandateRail USDG — Robinhood Chain Testnet (46630) Deployment ===");
   console.log(`RPC: ${rpcUrl}`);
-  console.log(`Canonical Paxos USDG: ${CANONICAL_RH_USDG}`);
-  console.log(`Canonical TSLA RWA:   ${CANONICAL_RH_TSLA}`);
-  console.log(`Canonical WETH:       ${CANONICAL_RH_WETH}`);
+  console.log(`USDG Reference (Mainnet 4663 mirror): ${usdgTarget}`);
+  console.log(`TSLA Reference (Mainnet 4663 mirror): ${CANONICAL_RH_TSLA}`);
+  console.log(`WETH Reference (Mainnet 4663 mirror): ${CANONICAL_RH_WETH}`);
 
-  const [chainId, blockNumber, gasPrice] = await Promise.all([
+  const [chainId, blockNumber, gasPrice, usdgCode, tslaCode, wethCode] = await Promise.all([
     publicClient.getChainId(),
     publicClient.getBlockNumber(),
     publicClient.getGasPrice(),
+    publicClient.getCode({ address: usdgTarget }),
+    publicClient.getCode({ address: CANONICAL_RH_TSLA }),
+    publicClient.getCode({ address: CANONICAL_RH_WETH }),
   ]);
 
   if (chainId !== 46630) {
     throw new Error(`Unexpected chainId ${chainId} (expected 46630 Robinhood Chain Testnet)`);
   }
-  console.log(`Preflight OK: chainId=${chainId} | block=${blockNumber} | gasPrice=${gasPrice} wei`);
+  const usdgDeployed = Boolean(usdgCode && usdgCode !== "0x");
+  const tslaDeployed = Boolean(tslaCode && tslaCode !== "0x");
+  const wethDeployed = Boolean(wethCode && wethCode !== "0x");
+  console.log(
+    `Preflight OK: chainId=${chainId} | block=${blockNumber} | gasPrice=${gasPrice} wei | usdgDeployed=${usdgDeployed} | tslaDeployed=${tslaDeployed} | wethDeployed=${wethDeployed}`,
+  );
+  if (!usdgDeployed) {
+    console.log(
+      `  [INFO] No USDG bytecode at ${usdgTarget} on testnet 46630 (eth_getCode=0x); broadcast mode will auto-deploy self-contained UsdgToken.sol unless a deployed ROBINHOOD_TESTNET_USDG is supplied.`,
+    );
+  }
 
   const rawKey = process.env.DEPLOYER_PRIVATE_KEY?.trim();
   if (dryRun || !rawKey) {
@@ -97,21 +114,29 @@ async function main() {
     transport: http(rpcUrl),
   });
 
-  const useDemoTokens = process.env.DEPLOY_TESTNET_DEMO_TOKENS === "1";
-  let usdgAddress = process.env.ROBINHOOD_TESTNET_USDG || CANONICAL_RH_USDG;
+  const useDemoTokens = process.env.DEPLOY_TESTNET_DEMO_TOKENS === "1" || !usdgDeployed;
+  let usdgAddress = usdgTarget;
   const deployments = {
     network: "robinhood-chain-testnet",
     chainId: 46630,
     deployer: account.address,
-    canonicalAssets: {
+    mainnetReferenceAssets: {
       USDG: CANONICAL_RH_USDG,
       TSLA: CANONICAL_RH_TSLA,
       WETH: CANONICAL_RH_WETH,
+    },
+    preflightBytecodePresent: {
+      USDG: usdgDeployed,
+      TSLA: tslaDeployed,
+      WETH: wethDeployed,
     },
     contracts: {},
   };
 
   if (useDemoTokens) {
+    if (!usdgDeployed && process.env.DEPLOY_TESTNET_DEMO_TOKENS !== "1") {
+      console.log(`  [AUTO-FALLBACK] No bytecode at ${usdgTarget} on chain 46630; deploying self-contained UsdgToken.sol.`);
+    }
     const usdg = await deployContract(publicClient, walletClient, "UsdgToken", [account.address]);
     usdgAddress = usdg.address;
     deployments.contracts.UsdgToken = usdg.address;

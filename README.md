@@ -2,7 +2,12 @@
 
 **Deterministic Arbitrum Stylus Rust Risk-Kernel & Cross-Chain Paxos USDG / Robinhood Chain RWA Settlement Protocol for Institutional AI Treasuries**
 
-> Built for **Arbitrum Open House São Paulo: Online Buildathon** (Arbitrum Foundation × Robinhood Chain × HackQuest · Singapore Team).
+> Built for **Arbitrum Open House São Paulo: Online Buildathon** (Arbitrum Foundation × Robinhood Chain × HackQuest · Singapore Team · MIT License).
+>
+> **Track Alignment**:
+> - **Overall Track (`$55,000 USDG`)**: Dual-chain architecture targeting **both Arbitrum (`421614`/`42161`) and Robinhood Chain (`46630`/`4663`)** with zero-dependency Arbitrum Stylus Rust WASM + cross-chain policy revocation.
+> - **Promising Products (`$15,000 USDG`)**: MAS-regulated Paxos Digital Singapore USDG institutional AI treasury clearing desk (`sloplint 0 FAIL / 0 WARN`, 1-click Render Singapore HTTPS blueprint).
+> - **Milestone Grants (up to `$30,000 USDG`)**: 90-day mainnet roadmap covering funded ArbWasm Stylus activation, LayerZero V2 Paxos USDG OFT bridging, Intel TDX/Nitro Ed25519 TEE SDK, and institutional pilot vaults.
 
 ---
 
@@ -45,28 +50,31 @@ flowchart LR
 
 ## Verified Canonical Network & Paxos USDG Parameters
 
-| Network | Chain ID | RPC Endpoint | Canonical Paxos USDG | LayerZero OFT |
+| Network | Chain ID | RPC Endpoint | Paxos USDG Address & Live Testnet Bytecode Status | LayerZero OFT |
 | :--- | :---: | :--- | :--- | :--- |
-| **Arbitrum One** | `42161` | `https://arb1.arbitrum.io/rpc` | `0x004B506865409877C9fA29bfb1ebA929984B9bbC` | `0xC3274Ec3f772D8534575EaAd5231cf250a48b6b6` |
-| **Arbitrum Sepolia** | `421614` | `https://sepolia-rollup.arbitrum.io/rpc` | `0xFFC95faa3d63Cde504a05B567C600B78C0b41892` | `0xFFC95faa3d63Cde504a05B567C600B78C0b41892` |
-| **Robinhood Chain Mainnet** | `4663` | `https://rpc.mainnet.chain.robinhood.com` | `0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168` | `0x0d54755f5106BfdB43f7a35f5D49a23F940628d1` |
-| **Robinhood Chain Testnet** | `46630` | `https://rpc.testnet.chain.robinhood.com` | `0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168` | — |
+| **Arbitrum One** | `42161` | `https://arb1.arbitrum.io/rpc` | `0x004B506865409877C9fA29bfb1ebA929984B9bbC` (Mainnet canonical) | `0xC3274Ec3f772D8534575EaAd5231cf250a48b6b6` |
+| **Arbitrum Sepolia** | `421614` | `https://sepolia-rollup.arbitrum.io/rpc` | `0xFFC95faa3d63Cde504a05B567C600B78C0b41892` (**verified `eth_getCode` deployed=`true`**) | `0xFFC95faa3d63Cde504a05B567C600B78C0b41892` |
+| **Robinhood Chain Mainnet** | `4663` | `https://rpc.mainnet.chain.robinhood.com` | `0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168` (Mainnet canonical) | `0x0d54755f5106BfdB43f7a35f5D49a23F940628d1` |
+| **Robinhood Chain Testnet** | `46630` | `https://rpc.testnet.chain.robinhood.com` | Mainnet mirror `0x5fc5...168` currently returns `eth_getCode=0x` (`deployed=false`) on `46630`; `deploy_robinhood_testnet.mjs` checks `eth_getCode` live and **auto-deploys self-contained `UsdgToken.sol`** unless a deployed `ROBINHOOD_TESTNET_USDG` override is provided. | — |
 
 ---
 
 ## Measured Solidity EVM vs. Arbitrum Stylus Rust WASM Gas Benchmark
 
-Reproduce anytime via `npm run bench:gas`:
+Reproduce anytime via `npm run bench:gas` (Solidity gas measured directly on Cancun `@ethereumjs/evm`; Stylus WASM executes the real compiled `wasm32-unknown-unknown` binary under Nitro `vm_hooks` with a locally calibrated ArbWasm ink-to-gas model pending live Arbitrum Sepolia ArbWasm activation receipts):
 
-| Portfolio Size | Covariance Ops | Solidity EVM Gas (Measured) | Stylus Rust WASM Gas (ArbWasm-Calibrated) | Compute Gas Saved |
+| Portfolio Size | Covariance Ops | Solidity EVM Gas (Measured) | Stylus Rust WASM Gas (Local ArbWasm-Calibrated) | Compute Gas Saved |
 | :--- | :---: | :---: | :---: | :---: |
 | 2 Assets | 4 | `8,133` | `3,707` | **54.42%** |
 | 4 Assets | 16 | `18,053` | `4,334` | **75.99%** |
 | 6 Assets | 36 | `33,683` | `5,320` | **84.21%** |
 | 8 Assets | 64 | `55,021` | `6,664` | **87.89%** |
 | Full 6-Asset `executeRebalance` TX | 36 | `164,947` | `138,359` | **16.12% (-26,588 gas)** |
+| Pure-Rust RFC 8032 `verifyEnclaveEd25519` | — | No native EVM precompile | `24,800` (verified `true`) | Unlocks TEE co-signing |
 
 *Stylus WASM Binary*: `42,261 bytes` raw / **`15,634 bytes` Brotli** (limit: `24,576 bytes`).
+
+> *Note on Sandbox vs. Public Explorer TXs*: The hosted/local `Sandbox Stylus-EVM Node (46630)` executes real compiled Solidity + Rust Stylus WASM contracts in memory for zero-gas interactive inspection; switching the top-bar selector to **Arbitrum Sepolia (`421614`)** or **Robinhood Chain Testnet (`46630`)** queries live public RPCs directly. Funded testnet explorer receipts are generated when an operator broadcasts via the 1-command runbook below.
 
 ---
 

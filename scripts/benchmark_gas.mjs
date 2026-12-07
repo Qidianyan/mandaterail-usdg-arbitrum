@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { encodeFunctionData, keccak256, stringToHex } from "viem";
+import { decodeFunctionResult, encodeFunctionData, keccak256, stringToHex } from "viem";
 import {
   ARTIFACTS_DIR,
   ASSET_CLASS_RWA_EQUITY,
@@ -12,6 +12,7 @@ import {
   ensureStylusWasmBinary,
   getLocalAccounts,
   loadArtifact,
+  signEnclaveEd25519,
   signTreasuryMandate,
 } from "../test/evm_stylus_harness.mjs";
 
@@ -162,10 +163,31 @@ export async function runGasBenchmarks() {
   const e2eSolidityGas = await measureEndToEndRebalance(false);
   const e2eStylusGas = await measureEndToEndRebalance(true);
 
+  // Measure compiled Rust Stylus WASM RFC 8032 Ed25519 enclave verification directly
+  const edDigest = keccak256(stringToHex("MANDATERAIL_ED25519_BENCH_V2"));
+  const edSeed = keccak256(stringToHex("MANDATERAIL_ENCLAVE_BENCH_SEED"));
+  const signedEd = signEnclaveEd25519(edSeed, edDigest);
+  const edCalldata = encodeFunctionData({
+    abi: RISK_KERNEL_ABI,
+    functionName: "verifyEnclaveEd25519",
+    args: [edDigest, signedEd.signature, signedEd.pubkey],
+  });
+  const edRes = await evm.callRaw({
+    from: owner,
+    to: STYLUS_RISK_KERNEL_ADDRESS,
+    data: edCalldata,
+    isStatic: true,
+  });
+  const edVerified = decodeFunctionResult({
+    abi: RISK_KERNEL_ABI,
+    functionName: "verifyEnclaveEd25519",
+    data: `0x${Buffer.from(edRes.execResult.returnValue).toString("hex")}`,
+  });
+
   const report = {
     generatedAt: new Date().toISOString(),
     methodology:
-      "Solidity EVM gas measured directly via @ethereumjs/evm (Cancun hardfork, solc 0.8.28 viaIR optimizer=200); Stylus Rust WASM executed directly via compiled wasm32-unknown-unknown binary under Arbitrum Nitro vm_hooks with calibrated ArbWasm ink-to-gas budget.",
+      "Solidity EVM gas measured directly via @ethereumjs/evm (Cancun hardfork, solc 0.8.28 viaIR optimizer=200); Stylus Rust WASM executed directly via compiled wasm32-unknown-unknown binary under Arbitrum Nitro vm_hooks with locally calibrated ArbWasm ink-to-gas budget (pending live Arbitrum Sepolia ArbWasm activation receipts).",
     stylusBinary: {
       target: wasmInfo.target,
       rawBytes: wasmInfo.rawBytes,
@@ -180,6 +202,11 @@ export async function runGasBenchmarks() {
       stylusKernelTxGas: e2eStylusGas,
       gasSaved: e2eSolidityGas - e2eStylusGas,
       savingsPct: Number((((e2eSolidityGas - e2eStylusGas) / e2eSolidityGas) * 100).toFixed(2)),
+    },
+    ed25519EnclaveVerify: {
+      verified: Boolean(edVerified),
+      stylusWasmCalibratedGas: Number(edRes.execResult.executionGasUsed),
+      note: "Pure-Rust RFC 8032 Ed25519 executed on compiled wasm32 binary; standard EVM has no native Ed25519 precompile.",
     },
   };
 
@@ -203,5 +230,8 @@ if (path.resolve(process.argv[1] || "") === fileURLToPath(import.meta.url)) {
   const e2e = report.endToEndRebalance6Asset;
   console.log(
     `  Full 6-Asset executeRebalance TX: Solidity=${e2e.solidityKernelTxGas} gas | Stylus=${e2e.stylusKernelTxGas} gas | Saved=${e2e.gasSaved} gas (${e2e.savingsPct}%)`,
+  );
+  console.log(
+    `  RFC 8032 Ed25519 TEE Verify (Stylus WASM): verified=${report.ed25519EnclaveVerify.verified} | ArbWasm-calibrated=${report.ed25519EnclaveVerify.stylusWasmCalibratedGas} gas`,
   );
 }

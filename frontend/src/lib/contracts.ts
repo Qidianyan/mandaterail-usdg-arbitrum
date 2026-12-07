@@ -44,7 +44,7 @@ export const NETWORKS: Record<
   }
 > = {
   "local-stylus-evm": {
-    label: "Stylus-EVM Clearing Node (46630)",
+    label: "Sandbox Stylus-EVM Node (46630)",
     chainId: 46630,
     rpcUrl: LOCAL_RPC_URL,
     explorerUrl: "https://explorer.testnet.chain.robinhood.com",

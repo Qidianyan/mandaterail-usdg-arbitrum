@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-07T16:19:49.134Z",
-  "methodology": "Solidity EVM gas measured directly via @ethereumjs/evm (Cancun hardfork, solc 0.8.28 viaIR optimizer=200); Stylus Rust WASM executed directly via compiled wasm32-unknown-unknown binary under Arbitrum Nitro vm_hooks with calibrated ArbWasm ink-to-gas budget.",
+  "generatedAt": "2026-12-07T16:41:41.118Z",
+  "methodology": "Solidity EVM gas measured directly via @ethereumjs/evm (Cancun hardfork, solc 0.8.28 viaIR optimizer=200); Stylus Rust WASM executed directly via compiled wasm32-unknown-unknown binary under Arbitrum Nitro vm_hooks with locally calibrated ArbWasm ink-to-gas budget (pending live Arbitrum Sepolia ArbWasm activation receipts).",
   "stylusBinary": {
     "target": "wasm32-unknown-unknown",
     "rawBytes": 42261,
@@ -48,5 +48,10 @@
     "stylusKernelTxGas": 138359,
     "gasSaved": 26588,
     "savingsPct": 16.12
+  },
+  "ed25519EnclaveVerify": {
+    "verified": true,
+    "stylusWasmCalibratedGas": 24800,
+    "note": "Pure-Rust RFC 8032 Ed25519 executed on compiled wasm32 binary; standard EVM has no native Ed25519 precompile."
   }
 }
